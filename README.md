@@ -26,8 +26,8 @@ Las formativas (0 %) orientan cada sumativa; todas las entregas vencen a las 23:
 - `data/raw/`: datasets de trabajo. No se suben a GitHub (ver `.gitignore`).
 - `docs/`: apuntes, resúmenes semanales, rúbricas y borradores de informes.
   - `docs/informe_sumativoX/`: informe PDF complementario de cada sumativa, en LaTeX
-    (`informe.tex` + `logo_unab.png`). Se edita y compila ahí mismo (Overleaf o una
-    distribución de LaTeX local); el PDF final revisado se deja en la misma carpeta,
+    (`informe.tex` + `logo_unab.png`). Se edita y compila ahí mismo con XeLaTeX (usa la
+    fuente Arial; Overleaf o una distribución de LaTeX local); el PDF final revisado se deja en la misma carpeta,
     con el nombre definitivo del entregable (p. ej. `mcdi503_f1_sumativo_grupo4.pdf`).
 
 ## Dataset
@@ -35,7 +35,7 @@ El grupo trabaja con `titanic` (opciones del curso: `titanic`, `mpg` o `penguins
 
 ## Reglas de entrega
 - Nombres sin tildes, ñ ni símbolos: `mcdi503_f1f_grupo4.pdf` (formativa), `mcdi503_f1_sumativo_grupo4.pdf` y `mcdi503_f1_sumativo_grupo4.ipynb` (sumativa).
-- PDF de máximo 3 páginas, APA 7, Arial o Calibri 11. El notebook se entrega ejecutado.
+- PDF de máximo 3 páginas de contenido (la portada, con el índice, no cuenta), APA 7, Arial o Calibri 11. El notebook se entrega ejecutado.
 - Un integrante sube los archivos al buzón de Canvas con la opción "Examinar mi equipo".
 
 ## Trabajo en equipo
