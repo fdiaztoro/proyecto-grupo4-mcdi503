@@ -6,7 +6,7 @@
 \IfFontExistsTF{Arial}{\setmainfont{Arial}}{\setmainfont{TeX Gyre Heros}}
 
 % ===================== Página y utilidades ========================
-\usepackage[left=2.2cm,right=2.2cm,top=1.9cm,bottom=1.8cm]{geometry}
+\usepackage[left=2.2cm,right=2.2cm,top=1.7cm,bottom=1.6cm]{geometry}
 \usepackage[spanish,es-nodecimaldot]{babel}
 \usepackage{graphicx}
 \usepackage{array}
@@ -105,7 +105,7 @@ Fecha:               & \proyFecha \\
 %   duplicados, inconsistencias de formato o codificacion y valores problematicos |
 %   variables o campos especialmente criticos.
 \section{Diagnóstico inicial de calidad de datos}
-Los problemas se priorizan por su magnitud relativa y por su impacto sobre las preguntas del proyecto:
+Los problemas se priorizan por su magnitud relativa, por su impacto sobre las preguntas del proyecto y por los umbrales del apunte del curso (Paraíso, 2026b):
 
 \begin{enumerate}[nosep,leftmargin=*,topsep=2pt]
 \item \textbf{Faltantes.} \texttt{deck} tiene 688 faltantes (77,2\,\%), casi todos de segunda y tercera clase, por lo que en la práctica solo describe a primera. \texttt{age} tiene 177 (19,9\,\%), más frecuentes en tercera clase (27,7\,\%) y entre quienes no sobrevivieron, lo que condiciona cualquier comparación por edad. \texttt{embarked} tiene 2 (0,2\,\%).
@@ -122,7 +122,7 @@ Resultan críticas \texttt{age} y \texttt{survived} por las preguntas del proyec
 %   corregir, conservar, excluir o marcar | referencia a la logica de validacion
 %   (matriz simple de reglas o tabla de control).
 \section{Reglas iniciales de limpieza y validación}
-Bajo el principio de medir antes de transformar y dejar registro de cada decisión, cada variable importante tiene una regla de validación y un criterio explícito de decisión. La matriz se implementará como tabla de control, con \texttt{assert} y conteos antes y después de cada paso.
+Siguiendo los diez chequeos de calidad (Paraíso, 2026a) y los criterios de reglas de calidad del curso (Paraíso, 2026c), bajo el principio de medir antes de transformar y dejar registro de cada decisión (Paraíso, 2026b), cada variable importante tiene una regla de validación y un criterio explícito de decisión. La matriz se implementará como tabla de control, con \texttt{assert} y conteos antes y después de cada paso.
 
 \begin{center}\footnotesize
 \begin{tabularx}{\textwidth}{@{}l >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X@{}}
@@ -146,7 +146,7 @@ Filas completas & Duplicados en las 15 columnas & Conservar y contar: sin identi
 \section{Estrategia inicial de integración de datos}
 El proyecto trabaja con \textbf{una sola fuente real}, por lo que no hay integración entre orígenes distintos. Para ejercitar igualmente la competencia, se construirán tablas de referencia derivadas del propio dataset: \texttt{ref\_puerto} (clave \texttt{embarked}, con el nombre y el país del puerto) y \texttt{ref\_clase} (clave \texttt{pclass}, con la etiqueta de clase), además de una tabla agregada por sexo y clase que se usará solo para comparar, nunca como variable predictora, para no reintroducir información del objetivo.
 
-La unión será un \textit{left join} sobre la tabla de pasajeros con \texttt{validate="many\_to\_one"} e \texttt{indicator} (The pandas development team, s.\,f.). Se verificará que el número de filas coincida antes y después (891), que las claves de las tablas de referencia sean únicas, que los dos \texttt{embarked} faltantes no generen duplicados ni se pierdan, y que el nombre de puerto unido coincida con \texttt{embark\_town}.
+La unión será un \textit{left join} sobre la tabla de pasajeros con \texttt{validate="many\_to\_one"} e \texttt{indicator} (The pandas development team, s.\,f.; Paraíso, 2026b). Se verificará que las filas coincidan antes y después (891), que las claves de referencia sean únicas, que los dos \texttt{embarked} faltantes no generen duplicados ni se pierdan y que el puerto unido coincida con \texttt{embark\_town}.
 
 % RUBRICA VI (15 pts) - Transformaciones previstas. Debe incluir:
 %   transformaciones sobre variables relevantes | estandarizacion de formatos |
@@ -154,14 +154,14 @@ La unión será un \textit{left join} sobre la tabla de pasajeros con \texttt{va
 \section{Transformaciones previstas para preparar el dataset}
 Todas las transformaciones se aplicarán sobre una copia (\texttt{titanic\_eda}), dejando intacto el original. Se prevé: excluir las columnas redundantes una vez verificadas sus equivalencias; tipificar las categóricas (\texttt{pclass} como ordinal; \texttt{sex}, \texttt{embarked} y \texttt{deck} como nominales) y estandarizar sus etiquetas; y derivar \texttt{family\_size}, \texttt{age\_missing}, \texttt{deck\_known}, \texttt{fare\_zero} y \texttt{age\_group} (0--12, 13--18, 19--40, 41--60 y 61 o más años, con cortes fijados de antemano), más una versión logarítmica de \texttt{fare} usada solo para visualizar su cola derecha.
 
-La codificación \textit{one-hot} y el escalamiento se aplicarán únicamente si el análisis posterior lo exige. Los faltantes no se imputan en la base principal: se marcan con sus indicadores y se evaluará una imputación simple de \texttt{age} (mediana por sexo y clase) solo como análisis de sensibilidad, para medir cuánto dependen los resultados de ese tratamiento.
+La codificación \textit{one-hot} y el escalamiento se aplicarán únicamente si el análisis posterior lo exige (Paraíso, 2026b). Los faltantes no se imputan en la base principal: se marcan con sus indicadores y se evaluará una imputación simple de \texttt{age} (mediana por sexo y clase) solo como análisis de sensibilidad, para medir cuánto dependen los resultados de ese tratamiento.
 
 % RUBRICA VII (15 pts) - Organizacion inicial del analisis exploratorio. Debe incluir:
 %   variables prioritarias | preguntas iniciales | tipos de analisis (univariado y
 %   bivariado) | medidas descriptivas o visualizaciones | posibles patrones,
 %   relaciones o anomalias a revisar.
 \section{Organización inicial del análisis exploratorio}
-Las variables prioritarias son \texttt{survived}, \texttt{sex}, \texttt{pclass}, \texttt{age}, \texttt{fare} y \texttt{family\_size}. Las medidas descriptivas incluyen n, media, mediana, desviación estándar, cuartiles y RIC, con la regla de 1,5 × RIC para marcar atípicos (Bruce et al., 2020), y los gráficos se eligen según el tipo de variable y la pregunta exploratoria (Paraíso, 2026; Universidad Andrés Bello, 2026a), y su lectura se apoyará en las pautas de interpretación del curso (Universidad Andrés Bello, 2026b).
+Las variables prioritarias son \texttt{survived}, \texttt{sex}, \texttt{pclass}, \texttt{age}, \texttt{fare} y \texttt{family\_size}. Las medidas descriptivas incluyen n, media, mediana, desviación estándar, cuartiles y RIC, con la regla de 1,5 × RIC para marcar atípicos (Bruce et al., 2020), y los gráficos se eligen según el tipo de variable y la pregunta exploratoria (Paraíso, 2026d; Universidad Andrés Bello, 2026a).
 
 \begin{center}\footnotesize
 \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}X l >{\raggedright\arraybackslash}X@{}}
@@ -178,7 +178,7 @@ Las variables prioritarias son \texttt{survived}, \texttt{sex}, \texttt{pclass},
 \end{tabularx}
 \end{center}
 
-Quedan para revisar después los 116 atípicos de tarifa, las 15 tarifas en 0 y los registros con edad menor a un año, distinguiendo en cada caso el error de dato del caso raro pero válido y de la señal relevante del fenómeno (Universidad Andrés Bello, 2026c). Los hallazgos se redactarán con la evidencia a la vista y una lectura prudente.
+Quedan para revisar después los 116 atípicos de tarifa, las 15 tarifas en 0 y los registros con edad menor a un año, distinguiendo en cada caso el error de dato del caso raro pero válido y de la señal relevante del fenómeno (Universidad Andrés Bello, 2026b). Los hallazgos se redactarán con la evidencia a la vista y una lectura prudente.
 
 % RUBRICA VIII (15 pts) - Decisiones, supuestos y limitaciones. Debe incluir:
 %   decisiones metodologicas adoptadas | supuestos iniciales |
@@ -193,26 +193,24 @@ Quedan para revisar después los 116 atípicos de tarifa, las 15 tarifas en 0 y 
 % RUBRICA IX (15 pts) + criterio APA (15 pts) - Bibliografia. Debe combinar:
 %   bibliografia del curso | documentacion tecnica | otras fuentes pertinentes.
 \section{Bibliografía}
-\begingroup\footnotesize\setlength{\parindent}{-0.9cm}\leftskip0.9cm
+\begingroup\footnotesize\setlength{\parindent}{-0.9cm}\leftskip0.9cm\setlength{\parskip}{0pt}
 Bruce, P., Bruce, A., \& Gedeck, P. (2020). \textit{Practical statistics for data scientists: 50+ essential concepts using R and Python} (2.\textsuperscript{a} ed.). O'Reilly Media.
 
-Paraíso, S. (2026). \textit{Relaciones y análisis visual} [Apunte]. Universidad Andrés Bello.
+Paraíso, S. (2026a). \textit{10 checks de calidad} [Infografía]. Universidad Andrés Bello.
+
+Paraíso, S. (2026b). \textit{Pandas limpieza + joins} [Apunte]. Universidad Andrés Bello.
+
+Paraíso, S. (2026c). \textit{Reglas de calidad} [Apunte]. Universidad Andrés Bello.
+
+Paraíso, S. (2026d). \textit{Relaciones y análisis visual} [Apunte]. Universidad Andrés Bello.
 
 The pandas development team. (s.\,f.). \textit{pandas.DataFrame.merge}. pandas documentation. \url{https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.merge.html}
 
 Universidad Andrés Bello. (2026a). \textit{Diseño visual: ¿qué gráfico usar y qué mirar en él?} [Infografía]. MCDI503.
 
-Universidad Andrés Bello. (2026b). \textit{Interpretación de gráficos} [Notebook]. MCDI503.
-
-Universidad Andrés Bello. (2026c). \textit{Outliers: error frente a señal} [Notebook]. MCDI503.
+Universidad Andrés Bello. (2026b). \textit{Outliers: error frente a señal} [Notebook]. MCDI503.
 
 Waskom, M. (s.\,f.). \textit{seaborn-data} [Conjunto de datos]. GitHub. \url{https://github.com/mwaskom/seaborn-data}
-
-% PENDIENTE DEL EQUIPO: Felipe citaba dos materiales de Fase 2 que no estan en
-% la carpeta Semana2 (solo hay material f3_): "10 checks de calidad" [Infografia]
-% y "Pandas limpieza + joins" [Apunte]. Si existen en Canvas, reponerlos aqui
-% con su titulo exacto y volver a citarlos en las secciones 3, 4, 5 y 6, que son
-% las que se apoyan en ellos. Se retiraron para no publicar referencias sin verificar.
 \endgroup
 
 \end{document}
