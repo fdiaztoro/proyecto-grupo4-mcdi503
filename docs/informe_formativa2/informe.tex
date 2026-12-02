@@ -6,7 +6,7 @@
 \IfFontExistsTF{Arial}{\setmainfont{Arial}}{\setmainfont{TeX Gyre Heros}}
 
 % ===================== Página y utilidades ========================
-\usepackage[left=2.2cm,right=2.2cm,top=1.7cm,bottom=1.6cm]{geometry}
+\usepackage[left=2.2cm,right=2.2cm,top=1.6cm,bottom=1.5cm]{geometry}
 \usepackage[spanish,es-nodecimaldot]{babel}
 \usepackage{graphicx}
 \usepackage{array}
@@ -87,7 +87,7 @@ Fecha:               & \proyFecha \\
 %   coherencia con el dataset seleccionado | referencia al caracter integrado del
 %   trabajo (calidad, preparacion y analisis exploratorio inicial).
 \section{Título del avance y foco del proyecto}
-\textbf{\proyTitulo: plan de limpieza, integración y análisis univariado y bivariado.} El avance integra las tres dimensiones de esta etapa ---calidad de datos, preparación analítica y organización del análisis exploratorio--- y continúa el foco de la Fase 1: cómo se asocian el sexo, la edad, la clase del pasaje y el acompañamiento familiar con la supervivencia. El dataset \texttt{titanic} sostiene ese foco porque reúne faltantes concentrados, variables derivadas redundantes y valores extremos plausibles: los problemas que esta fase debe diagnosticar y tratar.
+\textbf{\proyTitulo: plan de limpieza, integración y análisis univariado y bivariado.} El avance integra las tres dimensiones de esta etapa ---calidad de datos, preparación analítica y organización del análisis exploratorio--- y continúa el foco de la Fase 1: cómo se asocian el sexo, la edad, la clase del pasaje y el acompañamiento familiar con la supervivencia. El dataset \texttt{titanic} sostiene ese foco porque reúne faltantes concentrados, redundancia entre columnas y valores extremos plausibles: los problemas que esta fase debe tratar.
 
 % RUBRICA II (15 pts) - Contexto y conjunto de datos. Debe incluir:
 %   contextualizacion del caso | proposito general del proyecto | fuente |
@@ -105,11 +105,11 @@ Fecha:               & \proyFecha \\
 %   duplicados, inconsistencias de formato o codificacion y valores problematicos |
 %   variables o campos especialmente criticos.
 \section{Diagnóstico inicial de calidad de datos}
-Los problemas se priorizan por su magnitud relativa, por su impacto sobre las preguntas del proyecto y por los umbrales del apunte del curso (Paraíso, 2026b):
+Los problemas se priorizan por su magnitud relativa, por su impacto sobre las preguntas del proyecto y por los umbrales del apunte del curso (Paraíso, 2026c):
 
 \begin{enumerate}[nosep,leftmargin=*,topsep=2pt]
 \item \textbf{Faltantes.} \texttt{deck} tiene 688 faltantes (77,2\,\%), casi todos de segunda y tercera clase, por lo que en la práctica solo describe a primera. \texttt{age} tiene 177 (19,9\,\%), más frecuentes en tercera clase (27,7\,\%) y entre quienes no sobrevivieron, lo que condiciona cualquier comparación por edad. \texttt{embarked} tiene 2 (0,2\,\%).
-\item \textbf{Filas idénticas.} Hay 107 filas repetidas en las 15 columnas. Sin identificador de pasajero no es posible determinar si corresponden a la misma persona.
+\item \textbf{Filas idénticas.} Hay 107 filas idénticas en las 15 columnas. Sin identificador de pasajero no es posible determinar si corresponden a la misma persona.
 \item \textbf{Redundancia y fuga de información.} Seis columnas replican a otras (\texttt{class}, \texttt{alive}, \texttt{embark\_town}, \texttt{adult\_male}, \texttt{who}, \texttt{alone}); \texttt{alive} es especialmente delicada porque reproduce \texttt{survived} y filtraría información hacia cualquier modelo posterior.
 \item \textbf{Formato y codificación.} No se detectan categorías mal escritas, mayúsculas inconsistentes ni tipos mixtos; las seis equivalencias entre columnas derivadas y sus originales se cumplen en el 100\,\% de las filas, lo que habilita excluirlas sin pérdida de información.
 \item \textbf{Valores problemáticos.} 15 pasajeros tienen \texttt{fare} igual a 0 y 116 tarifas superan el límite superior de 1,5 × RIC. Ninguno es inverosímil, de modo que se tratarán como comportamiento a documentar y no como error.
@@ -122,7 +122,7 @@ Resultan críticas \texttt{age} y \texttt{survived} por las preguntas del proyec
 %   corregir, conservar, excluir o marcar | referencia a la logica de validacion
 %   (matriz simple de reglas o tabla de control).
 \section{Reglas iniciales de limpieza y validación}
-Siguiendo los diez chequeos de calidad (Paraíso, 2026a) y los criterios de reglas de calidad del curso (Paraíso, 2026c), bajo el principio de medir antes de transformar y dejar registro de cada decisión (Paraíso, 2026b), cada variable importante tiene una regla de validación y un criterio explícito de decisión. La matriz se implementará como tabla de control, con \texttt{assert} y conteos antes y después de cada paso.
+Siguiendo los diez chequeos de calidad (Paraíso, 2026a) y los criterios de reglas de calidad del curso (Paraíso, 2026d), bajo el principio de medir antes de transformar y dejar registro de cada decisión (Paraíso, 2026c), cada variable importante tiene una regla de validación y un criterio explícito de decisión. La matriz se implementará como tabla de control, con \texttt{assert} y conteos antes y después de cada paso.
 
 \begin{center}\footnotesize
 \begin{tabularx}{\textwidth}{@{}l >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X@{}}
@@ -134,8 +134,9 @@ Siguiendo los diez chequeos de calidad (Paraíso, 2026a) y los criterios de regl
 \texttt{fare} & Numérico y no negativo & Igual a 0: marcar con \texttt{fare\_zero} y conservar. Atípico por RIC: conservar y documentar \\
 \texttt{embarked} & Vacío o C/Q/S & Vacío: marcar; excluir solo en los análisis por puerto \\
 \texttt{deck} & Vacío o A--G & No imputar; resumir en \texttt{deck\_known} \\
+\texttt{sex}, \texttt{embarked}, \texttt{deck} & Etiquetas sin espacios sobrantes ni mayúsculas inconsistentes & Corregir normalizando el texto y dejar constancia del cambio \\
 \texttt{sibsp}, \texttt{parch} & Enteros no negativos & \texttt{family\_size} (\texttt{sibsp} + \texttt{parch} + 1) debe coincidir con \texttt{alone} \\
-Filas completas & Duplicados en las 15 columnas & Conservar y contar: sin identificador no hay evidencia de duplicación real \\
+Filas completas & Sin filas idénticas en las 15 columnas & Conservar y contar: sin identificador no hay evidencia de que sean el mismo pasajero \\
 \bottomrule
 \end{tabularx}
 \end{center}
@@ -146,22 +147,22 @@ Filas completas & Duplicados en las 15 columnas & Conservar y contar: sin identi
 \section{Estrategia inicial de integración de datos}
 El proyecto trabaja con \textbf{una sola fuente real}, por lo que no hay integración entre orígenes distintos. Para ejercitar igualmente la competencia, se construirán tablas de referencia derivadas del propio dataset: \texttt{ref\_puerto} (clave \texttt{embarked}, con el nombre y el país del puerto) y \texttt{ref\_clase} (clave \texttt{pclass}, con la etiqueta de clase), además de una tabla agregada por sexo y clase que se usará solo para comparar, nunca como variable predictora, para no reintroducir información del objetivo.
 
-La unión será un \textit{left join} sobre la tabla de pasajeros con \texttt{validate="many\_to\_one"} e \texttt{indicator} (The pandas development team, s.\,f.; Paraíso, 2026b). Se verificará que las filas coincidan antes y después (891), que las claves de referencia sean únicas, que los dos \texttt{embarked} faltantes no generen duplicados ni se pierdan y que el puerto unido coincida con \texttt{embark\_town}.
+La unión será un \textit{left join} sobre la tabla de pasajeros con \texttt{validate="many\_to\_one"} e \texttt{indicator} (The pandas development team, s.\,f.; Paraíso, 2026c). Se verificará que las filas coincidan antes y después (891), que las claves de referencia sean únicas y que los dos \texttt{embarked} faltantes no generen filas de más ni se pierdan.
 
 % RUBRICA VI (15 pts) - Transformaciones previstas. Debe incluir:
 %   transformaciones sobre variables relevantes | estandarizacion de formatos |
 %   recodificaciones, reagrupaciones o ajustes | tratamiento inicial de faltantes.
 \section{Transformaciones previstas para preparar el dataset}
-Todas las transformaciones se aplicarán sobre una copia (\texttt{titanic\_eda}), dejando intacto el original. Se prevé: excluir las columnas redundantes una vez verificadas sus equivalencias; tipificar las categóricas (\texttt{pclass} como ordinal; \texttt{sex}, \texttt{embarked} y \texttt{deck} como nominales) y estandarizar sus etiquetas; y derivar \texttt{family\_size}, \texttt{age\_missing}, \texttt{deck\_known}, \texttt{fare\_zero} y \texttt{age\_group} (0--12, 13--18, 19--40, 41--60 y 61 o más años, con cortes fijados de antemano), más una versión logarítmica de \texttt{fare} usada solo para visualizar su cola derecha.
+Todas las transformaciones se aplicarán sobre una copia (\texttt{titanic\_eda}), dejando intacto el original. Se prevé: excluir las columnas redundantes una vez verificadas sus equivalencias; tipificar las categóricas (\texttt{pclass} como ordinal; \texttt{sex}, \texttt{embarked} y \texttt{deck} como nominales) y estandarizar sus etiquetas; y derivar \texttt{family\_size}, \texttt{age\_missing}, \texttt{deck\_known}, \texttt{fare\_zero} y \texttt{age\_group} (0--12, 13--18, 19--40, 41--60 y 61 o más años, con cortes fijados de antemano), más \texttt{log1p} de \texttt{fare} para visualizar su cola derecha, que sí admite las 15 tarifas en 0.
 
-La codificación \textit{one-hot} y el escalamiento se aplicarán únicamente si el análisis posterior lo exige (Paraíso, 2026b). Los faltantes no se imputan en la base principal: se marcan con sus indicadores y se evaluará una imputación simple de \texttt{age} (mediana por sexo y clase) solo como análisis de sensibilidad, para medir cuánto dependen los resultados de ese tratamiento.
+La codificación \textit{one-hot} y el escalamiento se aplicarán únicamente si el análisis posterior lo exige (Paraíso, 2026c). Los faltantes no se imputan en la base principal: se marcan con sus indicadores y se evaluará una imputación simple de \texttt{age} (mediana por sexo y clase) solo como análisis de sensibilidad, para medir cuánto dependen los resultados de ese tratamiento.
 
 % RUBRICA VII (15 pts) - Organizacion inicial del analisis exploratorio. Debe incluir:
 %   variables prioritarias | preguntas iniciales | tipos de analisis (univariado y
 %   bivariado) | medidas descriptivas o visualizaciones | posibles patrones,
 %   relaciones o anomalias a revisar.
 \section{Organización inicial del análisis exploratorio}
-Las variables prioritarias son \texttt{survived}, \texttt{sex}, \texttt{pclass}, \texttt{age}, \texttt{fare} y \texttt{family\_size}. Las medidas descriptivas incluyen n, media, mediana, desviación estándar, cuartiles y RIC, con la regla de 1,5 × RIC para marcar atípicos (Bruce et al., 2020), y los gráficos se eligen según el tipo de variable y la pregunta exploratoria (Paraíso, 2026d; Universidad Andrés Bello, 2026a).
+Las variables prioritarias son \texttt{survived}, \texttt{sex}, \texttt{pclass}, \texttt{age}, \texttt{fare} y \texttt{family\_size}. Las medidas descriptivas incluyen n, media, mediana, desviación estándar, cuartiles y RIC, con la regla de 1,5 × RIC para marcar atípicos (Bruce et al., 2020), y los gráficos se eligen según el tipo de variable y la pregunta exploratoria (Paraíso, 2026b, 2026e).
 
 \begin{center}\footnotesize
 \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}X l >{\raggedright\arraybackslash}X@{}}
@@ -178,7 +179,7 @@ Las variables prioritarias son \texttt{survived}, \texttt{sex}, \texttt{pclass},
 \end{tabularx}
 \end{center}
 
-Quedan para revisar después los 116 atípicos de tarifa, las 15 tarifas en 0 y los registros con edad menor a un año, distinguiendo en cada caso el error de dato del caso raro pero válido y de la señal relevante del fenómeno (Universidad Andrés Bello, 2026b). Los hallazgos se redactarán con la evidencia a la vista y una lectura prudente.
+Quedan para revisar después los 116 atípicos de tarifa, las 15 tarifas en 0 y los registros con edad menor a un año, distinguiendo en cada caso el error de dato del caso raro pero válido y de la señal relevante del fenómeno (Universidad Andrés Bello, 2026). Los hallazgos se redactarán con la evidencia a la vista y una lectura prudente.
 
 % RUBRICA VIII (15 pts) - Decisiones, supuestos y limitaciones. Debe incluir:
 %   decisiones metodologicas adoptadas | supuestos iniciales |
@@ -198,17 +199,17 @@ Bruce, P., Bruce, A., \& Gedeck, P. (2020). \textit{Practical statistics for dat
 
 Paraíso, S. (2026a). \textit{10 checks de calidad} [Infografía]. Universidad Andrés Bello.
 
-Paraíso, S. (2026b). \textit{Pandas limpieza + joins} [Apunte]. Universidad Andrés Bello.
+Paraíso, S. (2026b). \textit{Diseño visual} [Infografía]. Universidad Andrés Bello.
 
-Paraíso, S. (2026c). \textit{Reglas de calidad} [Apunte]. Universidad Andrés Bello.
+Paraíso, S. (2026c). \textit{Pandas limpieza + joins} [Apunte]. Universidad Andrés Bello.
 
-Paraíso, S. (2026d). \textit{Relaciones y análisis visual} [Apunte]. Universidad Andrés Bello.
+Paraíso, S. (2026d). \textit{Reglas de calidad} [Apunte]. Universidad Andrés Bello.
+
+Paraíso, S. (2026e). \textit{Relaciones y análisis visual} [Apunte]. Universidad Andrés Bello.
 
 The pandas development team. (s.\,f.). \textit{pandas.DataFrame.merge}. pandas documentation. \url{https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.merge.html}
 
-Universidad Andrés Bello. (2026a). \textit{Diseño visual: ¿qué gráfico usar y qué mirar en él?} [Infografía]. MCDI503.
-
-Universidad Andrés Bello. (2026b). \textit{Outliers: error frente a señal} [Notebook]. MCDI503.
+Universidad Andrés Bello. (2026). \textit{Outliers: error frente a señal} [Notebook]. MCDI503.
 
 Waskom, M. (s.\,f.). \textit{seaborn-data} [Conjunto de datos]. GitHub. \url{https://github.com/mwaskom/seaborn-data}
 \endgroup
