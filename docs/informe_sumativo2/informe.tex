@@ -134,7 +134,7 @@ Todo se aplicó sobre una copia (\texttt{titanic\_eda}), dejando \texttt{titanic
 \item \textbf{Marcar.} \texttt{age\_missing}, \texttt{deck\_known} y \texttt{fare\_zero}. Ningún faltante se imputó en la base principal: rellenar \texttt{age} con la mediana habría producido una tabla sin faltantes pero con 177 edades inventadas, concentradas justo donde el diagnóstico mostró que la ausencia no es aleatoria.
 \end{itemize}
 
-\textbf{Integración.} El proyecto trabaja con una sola fuente, de modo que se construyeron dos tablas de referencia —\texttt{ref\_puerto} (clave \texttt{embarked}) y \texttt{ref\_clase} (clave \texttt{pclass})— que aportan el nombre y el país del puerto, información externa al dataset. Antes del cruce se verificó la coherencia estructural (claves únicas y tipos compatibles) y semántica (todo código presente existe en la referencia). El \textit{left join} usa \texttt{validate="many\_to\_one"} e \texttt{indicator} (The pandas development team, s.\,f.): 891 filas antes y después, 889 coincidencias y 2 \texttt{left\_only} que son exactamente los \texttt{embarked} faltantes del diagnóstico.
+\textbf{Integración.} El proyecto trabaja con una sola fuente, de modo que se construyeron dos tablas de referencia —\texttt{ref\_puerto} (clave \texttt{embarked}) y \texttt{ref\_clase} (clave \texttt{pclass})— que aportan el nombre y el país del puerto, información externa al dataset tomada de su diccionario de datos (Kaggle, s.\,f.). Antes del cruce se verificó la coherencia estructural (claves únicas y tipos compatibles) y semántica (todo código presente existe en la referencia). El \textit{left join} usa \texttt{validate="many\_to\_one"} e \texttt{indicator} (The pandas development team, s.\,f.): 891 filas antes y después, 889 coincidencias y 2 \texttt{left\_only} que son exactamente los \texttt{embarked} faltantes del diagnóstico.
 
 Dos \textbf{pruebas negativas} confirman que la validación está activa y no es decorativa: una clave repetida es rechazada con \texttt{MergeError} y una clave de tipo incompatible con \texttt{ValueError}. Sin \texttt{validate}, ese mismo join habría devuelto 1059 filas en vez de 891, inflando en silencio todos los recuentos posteriores.
 
@@ -177,7 +177,7 @@ Ninguna variable numérica explica por sí sola la supervivencia: la correlació
 \section{Decisiones metodológicas, supuestos y limitaciones del avance}
 \textbf{Decisiones.} Conservar las filas idénticas; no imputar \texttt{age} ni \texttt{deck} en la base principal; no eliminar atípicos de forma automática, sino medir su efecto antes de decidir; excluir \texttt{alive} de forma permanente; y validar el cruce con pruebas negativas en lugar de confiar en que el \textit{join} salió bien.
 
-\textbf{Supuestos.} Cada fila es un pasajero distinto, ya que sin identificador no puede comprobarse lo contrario. Las 25 edades no enteras (7 menores de un año y 18 terminadas en .5) son mediciones válidas aunque menos precisas, según el diccionario de la fuente. Las tablas de referencia no aportan información del objetivo: ninguna se construyó a partir de \texttt{survived}.
+\textbf{Supuestos.} Cada fila es un pasajero distinto, ya que sin identificador no puede comprobarse lo contrario. Las 25 edades no enteras (7 menores de un año y 18 terminadas en .5) son mediciones válidas aunque menos precisas, según el diccionario de datos del dataset (Kaggle, s.\,f.), la misma fuente externa que sustenta la tabla de referencia de puertos. Las tablas de referencia no aportan información del objetivo: ninguna se construyó a partir de \texttt{survived}.
 
 \textbf{Limitaciones.} Una sola fuente real de datos. La edad falta en el 19,9 \% de los registros y no al azar, de modo que el análisis por edad se apoya en 714 casos que no son una muestra aleatoria del total. La cubierta quedó reducida a un marcador. Los grupos extremos son pequeños —22 pasajeros de 61 o más, 62 en grupos de 5 o más personas— y sus intervalos son anchos.
 
@@ -187,6 +187,8 @@ Ninguna variable numérica explica por sí sola la supervivencia: la correlació
 \section{Bibliografía}
 \begingroup\footnotesize\setlength{\parindent}{-0.9cm}\leftskip0.9cm\setlength{\parskip}{0pt}
 Bruce, P., Bruce, A., \& Gedeck, P. (2020). \textit{Practical statistics for data scientists: 50+ essential concepts using R and Python} (2.\textsuperscript{a} ed.). O'Reilly Media.
+
+Kaggle. (s.\,f.). \textit{Titanic: machine learning from disaster. Diccionario de datos} [Conjunto de datos]. \url{https://www.kaggle.com/competitions/titanic/data}
 
 Paraíso, S. (2026a). \textit{10 checks de calidad} [Infografía]. Universidad Andrés Bello.
 
