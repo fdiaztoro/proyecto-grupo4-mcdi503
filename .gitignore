@@ -45,3 +45,7 @@ docs/informe_sumativo*/*.fdb_latexmk
 *.md
 !**/README.md
 !docs/**/*.md
+docs/informe_formativa*/*.aux
+docs/informe_formativa*/*.log
+docs/informe_formativa*/*.out
+docs/informe_formativa*/*.toc
