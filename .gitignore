@@ -49,3 +49,7 @@ docs/informe_formativa*/*.aux
 docs/informe_formativa*/*.log
 docs/informe_formativa*/*.out
 docs/informe_formativa*/*.toc
+docs/informe_sumativo2/*.aux
+docs/informe_sumativo2/*.log
+docs/informe_sumativo2/*.out
+docs/informe_sumativo2/*.toc
