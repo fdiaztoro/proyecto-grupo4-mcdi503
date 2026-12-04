@@ -4,7 +4,7 @@
 \usepackage{fontspec}
 \IfFontExistsTF{Arial}{\setmainfont{Arial}}{\setmainfont{TeX Gyre Heros}}
 
-\usepackage[left=2.4cm,right=2.4cm,top=2.1cm,bottom=2.0cm]{geometry}
+\usepackage[margin=2.54cm]{geometry}
 \usepackage[spanish,es-nodecimaldot]{babel}
 \usepackage{graphicx}
 \usepackage{array}
@@ -23,6 +23,7 @@
   pdftitle={MCDI503 Sumativa 2 - Grupo 4},pdflang={es-CL}}
 
 \titleformat{\section}{\large\bfseries\color{negro}}{\thesection.}{0.5em}{}
+\renewcommand{\thesection}{\Roman{section}}
 \titlespacing*{\section}{0pt}{0.8em}{0.25em}
 
 \pagestyle{fancy}
@@ -32,12 +33,13 @@
 \renewcommand{\headrulewidth}{0pt}
 \renewcommand{\footrulewidth}{0.4pt}
 
-\newcommand{\proyIntegrantes}{Felipe Díaz Toro, Pablo Ríos Passteni, Guillermo Subiabre Chacón, Ninoska Yévenes Hernández}
+\newcommand{\proyIntegrantes}{Felipe Díaz Toro, Pablo Ríos Passteni,\\ Guillermo Subiabre Chacón, Ninoska Yévenes Hernández}
 \newcommand{\proyCurso}{MCDI503 Exploración Inteligente para la Ciencia de Datos}
 \newcommand{\proyDataset}{\texttt{titanic} (repositorio \texttt{seaborn-data}; Waskom, s.\,f.)}
 \newcommand{\proyDocente}{Sergio Paraíso Medina}
 \newcommand{\proyFecha}{6 de diciembre de 2026}
 
+\renewcommand{\baselinestretch}{1.07} % = interlineado 1,15 de Word con Arial 11
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{0.3em}
 \setlength{\emergencystretch}{2em}
@@ -129,12 +131,14 @@ Todo se aplicó sobre una copia (\texttt{titanic\_eda}), dejando \texttt{titanic
 
 \begin{itemize}[nosep,leftmargin=*,topsep=2pt]
 \item \textbf{Corregir.} Normalización del texto de las categóricas. No alteró ningún valor, lo que confirma por código lo que la revisión inicial había observado; se mantiene en el flujo para que sea regla verificada y no supuesto.
-\item \textbf{Conservar.} Las 107 filas idénticas, las 116 tarifas extremas y las 15 tarifas en 0. Ninguna fila se eliminó: las 891 observaciones llegan completas al análisis.
+\item \textbf{Conservar.} Las 107 filas idénticas, las 116 tarifas extremas y las 15 tarifas en 0. Ninguna fila se eliminó: las 891 observaciones llegan al análisis.
 \item \textbf{Excluir.} Las cinco columnas redundantes, tras \emph{reverificar} sus equivalencias inmediatamente antes de la exclusión. \texttt{alive} sale de forma permanente por fuga de información; \texttt{alone} se excluye en VI tras comprobar que equivale a \texttt{family\_size == 1}.
 \item \textbf{Marcar.} \texttt{age\_missing}, \texttt{deck\_known} y \texttt{fare\_zero}. Ningún faltante se imputó en la base principal: rellenar \texttt{age} con la mediana habría producido una tabla sin faltantes pero con 177 edades inventadas, concentradas justo donde el diagnóstico mostró que la ausencia no es aleatoria.
 \end{itemize}
 
-\textbf{Integración.} El proyecto trabaja con una sola fuente, de modo que se construyeron dos tablas de referencia —\texttt{ref\_puerto} (clave \texttt{embarked}) y \texttt{ref\_clase} (clave \texttt{pclass})— que aportan el nombre y el país del puerto, información externa al dataset tomada de su diccionario de datos (Kaggle, s.\,f.). Antes del cruce se verificó la coherencia estructural (claves únicas y tipos compatibles) y semántica (todo código presente existe en la referencia). El \textit{left join} usa \texttt{validate="many\_to\_one"} e \texttt{indicator} (The pandas development team, s.\,f.): 891 filas antes y después, 889 coincidencias y 2 \texttt{left\_only} que son exactamente los \texttt{embarked} faltantes del diagnóstico.
+\textbf{Validación de los conteos familiares.} Se separó en dos pruebas independientes: (1) \texttt{sibsp} y \texttt{parch} son enteros, sin decimales, negativos ni nulos, y (2) \texttt{alone} es verdadera exactamente cuando \texttt{sibsp} y \texttt{parch} valen 0, sin sumarlos. Ambas se cumplen en las 891 filas (537 pasajeros sin familiares) y, aplicadas a una copia con errores sembrados, cada una detecta los suyos (notebook, III). Una comprobación única con la suma habría dejado pasar valores negativos que se compensan.
+
+\textbf{Integración.} El proyecto trabaja con una sola fuente, de modo que se construyeron dos tablas de referencia —\texttt{ref\_puerto} (clave \texttt{embarked}) y \texttt{ref\_clase} (clave \texttt{pclass})— que aportan el nombre del puerto, tomado del diccionario de datos de la competencia (Kaggle, s.\,f.), y su país actual: información externa al dataset. Antes del cruce se verificó la coherencia estructural (claves únicas y tipos compatibles) y semántica (todo código presente existe en la referencia y el nombre de puerto coincide con \texttt{embark\_town} en las 891 filas). El \textit{left join} usa \texttt{validate="many\_to\_one"} e \texttt{indicator} (The pandas development team, s.\,f.): 891 filas antes y después, 889 coincidencias y 2 \texttt{left\_only} que son exactamente los \texttt{embarked} faltantes del diagnóstico.
 
 Dos \textbf{pruebas negativas} confirman que la validación está activa y no es decorativa: una clave repetida es rechazada con \texttt{MergeError} y una clave de tipo incompatible con \texttt{ValueError}. Sin \texttt{validate}, ese mismo join habría devuelto 1059 filas en vez de 891, inflando en silencio todos los recuentos posteriores.
 
@@ -185,7 +189,7 @@ Ninguna variable numérica explica por sí sola la supervivencia: la correlació
 
 % RUBRICA: Bibliografia, con formato academico coherente (APA 7).
 \section{Bibliografía}
-\begingroup\footnotesize\setlength{\parindent}{-0.9cm}\leftskip0.9cm\setlength{\parskip}{0pt}
+\begingroup\small\setlength{\parindent}{-0.9cm}\leftskip0.9cm\setlength{\parskip}{0pt}
 Bruce, P., Bruce, A., \& Gedeck, P. (2020). \textit{Practical statistics for data scientists: 50+ essential concepts using R and Python} (2.\textsuperscript{a} ed.). O'Reilly Media.
 
 Kaggle. (s.\,f.). \textit{Titanic: machine learning from disaster. Diccionario de datos} [Conjunto de datos]. \url{https://www.kaggle.com/competitions/titanic/data}
@@ -202,7 +206,7 @@ Paraíso, S. (2026e). \textit{Relaciones y análisis visual} [Apunte]. Universid
 
 The pandas development team. (s.\,f.). \textit{pandas.DataFrame.merge}. pandas documentation. \url{https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.merge.html}
 
-Universidad Andrés Bello. (2026). \textit{Outliers: error frente a señal} [Notebook]. MCDI503.
+Universidad Andrés Bello. (2026). \textit{Fase 3 – Notebook asociado al RISE: Outliers (error vs señal)} [Notebook de Jupyter]. MCDI503.
 
 Waskom, M. (s.\,f.). \textit{seaborn-data} [Conjunto de datos]. GitHub. \url{https://github.com/mwaskom/seaborn-data}
 \endgroup
