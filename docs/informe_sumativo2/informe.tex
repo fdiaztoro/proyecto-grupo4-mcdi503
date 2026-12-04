@@ -33,7 +33,7 @@
 \renewcommand{\headrulewidth}{0pt}
 \renewcommand{\footrulewidth}{0.4pt}
 
-\newcommand{\proyIntegrantes}{Felipe Díaz Toro, Pablo Ríos Passteni,\\ Guillermo Subiabre Chacón, Ninoska Yévenes Hernández}
+\newcommand{\proyIntegrantes}{Felipe Díaz Toro, Pablo Ríos Passteni, Guillermo Subiabre Chacón, Ninoska Yévenes Hernández}
 \newcommand{\proyCurso}{MCDI503 Exploración Inteligente para la Ciencia de Datos}
 \newcommand{\proyDataset}{\texttt{titanic} (repositorio \texttt{seaborn-data}; Waskom, s.\,f.)}
 \newcommand{\proyDocente}{Sergio Paraíso Medina}
@@ -64,14 +64,14 @@
 \vspace{0.35cm}
 \begin{flushleft}
 \setlength{\extrarowheight}{2pt}
-\begin{tabular}{@{}>{\bfseries\color{negro}}l p{11.2cm}@{}}
+\begin{tabularx}{\linewidth}{@{}>{\bfseries\color{negro}}l >{\raggedright\arraybackslash}X@{}}
 Nombre integrante/s: & \proyIntegrantes \\
 Curso:               & \proyCurso \\
 Dataset:             & \proyDataset \\
 Docente:             & \proyDocente \\
 Fecha:               & \proyFecha \\
 Entregables:         & Este informe y el notebook \texttt{mcdi503\_f23\_sumativo\_grupo4.ipynb}, ejecutado de principio a fin \\
-\end{tabular}
+\end{tabularx}
 \end{flushleft}
 
 \vspace{0.3cm}
@@ -84,7 +84,7 @@ Entregables:         & Este informe y el notebook \texttt{mcdi503\_f23\_sumativo
 \section{Título del avance y foco del proyecto}
 \textbf{Preparación analítica y exploración de la supervivencia en el Titanic: diagnóstico de calidad, limpieza validada y análisis univariado y bivariado.}
 
-El avance responde a la pregunta guía del proyecto: cómo se asocian el sexo, la edad, la clase del pasaje y el acompañamiento familiar con la supervivencia, una vez revisada y tratada la calidad de los datos. El dataset \texttt{titanic} sostiene ese foco porque concentra en un mismo conjunto los problemas que estas fases deben resolver: faltantes no aleatorios, columnas derivadas redundantes, filas idénticas sin identificador y valores extremos plausibles.
+El avance responde a la pregunta guía del proyecto: cómo se asocian el sexo, la edad, la clase del pasaje y el acompañamiento familiar con la supervivencia, una vez revisada y tratada la calidad de los datos. El dataset \texttt{titanic} sostiene ese foco porque concentra en un mismo conjunto los problemas que estas fases deben resolver: faltantes concentrados en ciertos grupos, columnas derivadas redundantes, filas idénticas sin identificador y valores extremos plausibles.
 
 \textbf{Alcance.} Cubre el ciclo completo de las Fases 2 y 3: diagnóstico, limpieza, integración, transformaciones y análisis exploratorio univariado y bivariado. Las relaciones se leen como asociaciones descriptivas dentro de este dataset; no se estiman efectos ni se construyen modelos predictivos.
 
@@ -110,7 +110,7 @@ Los faltantes se graduaron con la Tabla 2 del apunte del curso (Paraíso, 2026c)
 \textbf{Problema} & \textbf{Magnitud} & \textbf{Impacto sobre el análisis} \\
 \midrule
 \texttt{deck} faltante & 688 (77,2 \%) & Sobre el umbral de 30 \%. Registrada casi solo en primera clase (19,0 \% faltante) frente a tercera (97,6 \%): inutilizable como variable de análisis \\
-\texttt{age} faltante & 177 (19,9 \%) & Tramo 5--20 \% y \emph{variable clave}. La ausencia se asocia con la clase (27,7 \% en tercera, 6,0 \% en segunda) y con la propia supervivencia (22,8 \% frente a 15,2 \%): no es aleatoria \\
+\texttt{age} faltante & 177 (19,9 \%) & Tramo 5--20 \% y \emph{variable clave}. La ausencia se asocia con la clase (27,7 \% en tercera, 6,0 \% en segunda) y con la propia supervivencia (22,8 \% entre no sobrevivientes frente a 15,2 \% entre sobrevivientes) \\
 Filas idénticas & 107 filas & Concentradas en hombres de tercera clase; 93 de las 160 involucradas no tienen edad. Afecta recuentos, no hay evidencia de duplicación real \\
 Columnas redundantes & 6 columnas & Las seis equivalencias se cumplen en las 891 filas. \texttt{alive} reproduce \texttt{survived}: fuga de información hacia cualquier modelo posterior \\
 \texttt{fare} igual a 0 & 15 pasajeros & La regla de 1,5 × RIC no los marca, porque su límite inferior es negativo: aparecen solo al revisar el dominio \\
@@ -133,7 +133,7 @@ Todo se aplicó sobre una copia (\texttt{titanic\_eda}), dejando \texttt{titanic
 \item \textbf{Corregir.} Normalización del texto de las categóricas. No alteró ningún valor, lo que confirma por código lo que la revisión inicial había observado; se mantiene en el flujo para que sea regla verificada y no supuesto.
 \item \textbf{Conservar.} Las 107 filas idénticas, las 116 tarifas extremas y las 15 tarifas en 0. Ninguna fila se eliminó: las 891 observaciones llegan al análisis.
 \item \textbf{Excluir.} Las cinco columnas redundantes, tras \emph{reverificar} sus equivalencias inmediatamente antes de la exclusión. \texttt{alive} sale de forma permanente por fuga de información; \texttt{alone} se excluye en VI tras comprobar que equivale a \texttt{family\_size == 1}.
-\item \textbf{Marcar.} \texttt{age\_missing}, \texttt{deck\_known} y \texttt{fare\_zero}. Ningún faltante se imputó en la base principal: rellenar \texttt{age} con la mediana habría producido una tabla sin faltantes pero con 177 edades inventadas, concentradas justo donde el diagnóstico mostró que la ausencia no es aleatoria.
+\item \textbf{Marcar.} \texttt{age\_missing}, \texttt{deck\_known} y \texttt{fare\_zero}. Ningún faltante se imputó en la base principal: rellenar \texttt{age} con la mediana asignaría valores a 177 registros, con distinta proporción de imputados por clase y supervivencia.
 \end{itemize}
 
 \textbf{Validación de los conteos familiares.} Se separó en dos pruebas independientes: (1) \texttt{sibsp} y \texttt{parch} son enteros, sin decimales, negativos ni nulos, y (2) \texttt{alone} es verdadera exactamente cuando \texttt{sibsp} y \texttt{parch} valen 0, sin sumarlos. Ambas se cumplen en las 891 filas (537 pasajeros sin familiares) y, aplicadas a una copia con errores sembrados, cada una detecta los suyos (notebook, III). Una comprobación única con la suma habría dejado pasar valores negativos que se compensan.
@@ -172,7 +172,7 @@ Ninguna variable numérica explica por sí sola la supervivencia: la correlació
 \item \textbf{La edad separa en los extremos, no en el centro.} Las medianas coinciden en 28 años, pero sobrevive el 58,0 \% de los 69 niños de 0 a 12 años y el 22,7 \% de los 22 pasajeros de 61 o más, contra el 38,4 \% de base. Los tres tramos centrales reúnen 623 de los 714 casos con edad y se mueven entre 38,8 \% y 42,9 \%, lo que explica por qué las medianas globales no muestran diferencia (VIII.3).
 \item \textbf{El tamaño familiar ilustra un efecto de composición.} Los grupos de 2 a 4 personas presentan la tasa más alta (57,9 \%) frente al 30,4 \% de quienes viajaban solos. Al desagregar por sexo, buena parte de esa diferencia se explica porque 411 de los 537 pasajeros que viajaban solos eran hombres (IX.4).
 \item \textbf{Dos anomalías de tarifa de naturaleza distinta.} Las 116 tarifas sobre 1,5 × RIC son \emph{comportamiento significativo}: 104 corresponden a primera clase y su supervivencia es del 68,1 \%. Las 15 tarifas en 0 son un \emph{registro sistemático}: los 15 son hombres, los 15 embarcaron en Southampton, los 15 viajaban sin familiares y sobrevive 1. Un error de captura no produce un patrón uniforme en cinco variables a la vez. La distinción entre error de dato, caso raro válido y señal del fenómeno sigue el marco del notebook del curso (Universidad Andrés Bello, 2026; IX.1 y IX.2).
-\item \textbf{La decisión de no imputar la edad resiste la prueba de sensibilidad.} Usar \texttt{age\_imp} no altera el sentido ni el orden de las tasas por tramo, pero reduce la desviación de 14,53 a 13,30 y concentra los 177 imputados en el tramo 19--40: haría parecer a la población más homogénea de lo que la evidencia sostiene (VIII.5).
+\item \textbf{Sensibilidad a la imputación por sexo y clase.} Se mantiene el orden de las tasas por tramo. La desviación baja de 14,53 a 13,30 y las 177 edades imputadas se concentran en el tramo 19--40 (notebook, VIII.5).
 \end{enumerate}
 
 % RUBRICA: Decisiones metodologicas, supuestos y limitaciones. VIII debe
@@ -183,7 +183,7 @@ Ninguna variable numérica explica por sí sola la supervivencia: la correlació
 
 \textbf{Supuestos.} Cada fila es un pasajero distinto, ya que sin identificador no puede comprobarse lo contrario. Las 25 edades no enteras (7 menores de un año y 18 terminadas en .5) son mediciones válidas aunque menos precisas, según el diccionario de datos del dataset (Kaggle, s.\,f.), la misma fuente externa que sustenta la tabla de referencia de puertos. Las tablas de referencia no aportan información del objetivo: ninguna se construyó a partir de \texttt{survived}.
 
-\textbf{Limitaciones.} Una sola fuente real de datos. La edad falta en el 19,9 \% de los registros y no al azar, de modo que el análisis por edad se apoya en 714 casos que no son una muestra aleatoria del total. La cubierta quedó reducida a un marcador. Los grupos extremos son pequeños —22 pasajeros de 61 o más, 62 en grupos de 5 o más personas— y sus intervalos son anchos.
+\textbf{Limitaciones.} Una sola fuente real de datos. La ausencia de edad se asocia con la clase y la supervivencia. La evidencia no permite establecer si también depende de las edades faltantes. El análisis por edad usa 714 registros observados y puede verse afectado por esa selección. La cubierta quedó reducida a un marcador. Los grupos extremos son pequeños —22 pasajeros de 61 o más, 62 en grupos de 5 o más personas— y sus intervalos son anchos.
 
 \textbf{Advertencias.} Todas las relaciones son asociaciones descriptivas: no se controla por variables simultáneas ni se extrapola fuera del dataset. El dataset no recoge el proceso de evacuación (ubicación a bordo, asignación a botes), razón de fondo por la que ninguna asociación puede leerse como el mecanismo que explica la supervivencia. Y, como muestra el caso del tamaño familiar, una lectura agregada puede cambiar al desagregar: toda tasa debe leerse junto con su \textit{n}.
 
