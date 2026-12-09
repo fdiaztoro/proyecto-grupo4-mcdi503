@@ -1,0 +1,223 @@
+\documentclass[11pt,letterpaper]{article}
+
+% ===================== Codificación y fuentes =====================
+% Se compila con XeLaTeX: fontspec necesita XeLaTeX o LuaLaTeX, no pdfLaTeX.
+%   xelatex -jobname=mcdi503_f23f_grupo4 informe.tex
+\usepackage{fontspec}
+\IfFontExistsTF{Arial}{\setmainfont{Arial}}{\setmainfont{TeX Gyre Heros}}
+
+% ===================== Página y utilidades ========================
+\usepackage[left=2.2cm,right=2.2cm,top=1.6cm,bottom=1.5cm]{geometry}
+\usepackage[spanish,es-nodecimaldot]{babel}
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+
+\definecolor{negro}{HTML}{1A1A1A}
+\definecolor{gris}{HTML}{555555}
+\definecolor{grisclaro}{HTML}{8A8A8A}
+
+\hypersetup{colorlinks=true,linkcolor=negro,urlcolor=gris,citecolor=negro,
+  pdftitle={MCDI503 Formativa 2 - Grupo 4},pdflang={es-CL}}
+
+% ===================== Estilo de títulos ===========================
+% Numeración romana, como los apartados I-IX de las instrucciones.
+\renewcommand{\thesection}{\Roman{section}}
+\titleformat{\section}{\large\bfseries\color{negro}}{\thesection.}{0.5em}{}
+\titlespacing*{\section}{0pt}{0.7em}{0.2em}
+
+% ===================== Pie de página ===============================
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[L]{\footnotesize\color{gris}Magíster en Ciencia de Datos e Inteligencia Artificial}
+\fancyfoot[R]{\footnotesize\color{gris}\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+% ===================== Datos del grupo ==============================
+\newcommand{\proyTitulo}{Supervivencia en el Titanic: del diagnóstico de calidad a la exploración inicial}
+\newcommand{\proyIntegrantes}{Felipe Díaz Toro, Pablo Ríos Passteni, Guillermo Subiabre Chacón,\newline Ninoska Yévenes Hernández}
+\newcommand{\proyCurso}{MCDI503 Exploración Inteligente para la Ciencia de Datos}
+\newcommand{\proyDataset}{\texttt{titanic} (repositorio \texttt{seaborn-data}; Waskom, s.\,f.)}
+\newcommand{\proyDocente}{Sergio Paraíso Medina}
+\newcommand{\proyFecha}{3 de diciembre de 2026}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.2em}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.05}
+
+\begin{document}
+\pagenumbering{arabic}
+
+% ===================== Portada (según el entregable) ================
+\thispagestyle{empty}
+\begin{center}
+\vspace*{-0.6cm}
+\includegraphics[height=1.35cm]{logo_unab.png}\\[0.15cm]
+{\footnotesize\color{gris}\MakeUppercase{Magíster en Ciencia de Datos e Inteligencia Artificial}}\\[0.1cm]
+{\footnotesize\color{grisclaro}MCDI503: Exploración Inteligente para la Ciencia de Datos}\\[0.25cm]
+
+{\Large\bfseries\color{negro} Evaluación Formativa 2}\\[0.12cm]
+{\large\color{negro} Avance del proyecto, Fases 2 y 3 --- Preparación de datos y análisis exploratorio inicial}\\[0.12cm]
+{\small\itshape\color{gris} Informe técnico grupal}
+\end{center}
+
+\vspace{-0.5cm}
+\begin{flushleft}
+\setlength{\extrarowheight}{1pt}
+\begin{tabular}{@{}>{\bfseries\color{negro}}l p{12.9cm}@{}}
+Nombre integrante/s: & \proyIntegrantes \\
+Curso:               & \proyCurso \\
+Dataset:             & \proyDataset \\
+Docente:             & \proyDocente \\
+Fecha:               & \proyFecha \\
+\end{tabular}
+\end{flushleft}
+
+\vspace{-0.3cm}
+{\color{grisclaro}\hrule height 0.4pt}
+
+% RUBRICA I (15 pts) - Titulo del avance y foco del proyecto. Debe incluir:
+%   titulo claro y breve | relacion explicita con el problema o foco del proyecto |
+%   coherencia con el dataset seleccionado | referencia al caracter integrado del
+%   trabajo (calidad, preparacion y analisis exploratorio inicial).
+\section{Título del avance y foco del proyecto}
+\textbf{\proyTitulo.} El avance integra las tres dimensiones de esta etapa ---calidad de datos, preparación analítica y organización del análisis exploratorio--- y continúa el foco de la Fase 1: cómo se asocian el sexo, la edad, la clase del pasaje y el acompañamiento familiar con la supervivencia. El dataset \texttt{titanic} sostiene ese foco porque reúne faltantes concentrados, redundancia entre columnas y valores extremos plausibles.
+
+% RUBRICA II (15 pts) - Contexto y conjunto de datos. Debe incluir:
+%   contextualizacion del caso | proposito general del proyecto | fuente |
+%   descripcion general de la estructura | variables relevantes |
+%   observaciones iniciales sobre el estado general de los datos.
+\section{Descripción del contexto del proyecto y del conjunto de datos}
+\textbf{Contexto y propósito.} El naufragio del Titanic (1912) dejó registros de pasajeros que permiten estudiar qué características se vinculan con sobrevivir. El propósito es dejar un conjunto de datos limpio, documentado y explorado, base de las fases siguientes.
+
+\textbf{Fuente, estructura y estado general.} Se usa \texttt{titanic} de \texttt{seaborn-data} (Waskom, s.\,f.), el dataset recomendado por la asignatura por su riqueza para diagnosticar calidad, faltantes y transformaciones. Cada fila es un pasajero: 891 filas y 15 columnas. Las variables relevantes son \texttt{survived} (objetivo), \texttt{sex}, \texttt{age}, \texttt{pclass}, \texttt{fare}, \texttt{sibsp}, \texttt{parch} y \texttt{embarked}; \texttt{class}, \texttt{who}, \texttt{adult\_male}, \texttt{embark\_town}, \texttt{alive} y \texttt{alone} se derivan de ellas. Once de las 15 columnas están completas y los rangos numéricos son plausibles; los problemas se detallan en la sección III.
+
+% RUBRICA III (15 pts) - Diagnostico inicial de calidad. Debe incluir:
+%   problemas de calidad detectados | revision inicial de faltantes |
+%   duplicados, inconsistencias de formato o codificacion y valores problematicos |
+%   variables o campos especialmente criticos.
+\section{Diagnóstico inicial de calidad de datos}
+Los problemas se priorizan por magnitud, según los umbrales del apunte (Paraíso, 2026d), y por su impacto en las preguntas:
+
+\begin{enumerate}[nosep,leftmargin=*,topsep=2pt]
+\item \textbf{Faltantes.} \texttt{deck} (688; 77,2\,\%) supera el 30\,\% y es potencialmente problemática: 647 de sus faltantes son de segunda y tercera clase, por lo que en la práctica solo describe a primera. \texttt{age} (177; 19,9\,\%) está en la franja del 5 al 20\,\%, pero es variable clave: falta más en tercera clase (27,7\,\%) y entre quienes no sobrevivieron (22,8\,\% frente a 15,2\,\%), un patrón compatible con faltantes que dependen de otras variables (MAR) y que condiciona cualquier comparación por edad. \texttt{embarked} (2; 0,2\,\%) tiene impacto acotado, pero es la clave de integración.
+\item \textbf{Filas idénticas.} 107 filas repiten a otra en las 15 columnas; en total, 160 filas forman 53 grupos, sobre todo de tercera clase (125) y sin edad (93). Sin identificador no se sabe si son la misma persona, y eliminarlas reduciría esos perfiles comunes y sesgaría las tasas de tercera clase.
+\item \textbf{Redundancia y fuga de información.} Seis columnas replican a otras (\texttt{class}, \texttt{alive}, \texttt{embark\_town}, \texttt{adult\_male}, \texttt{who}, \texttt{alone}); \texttt{alive} es especialmente delicada porque reproduce \texttt{survived} y filtraría el resultado hacia cualquier análisis o modelo posterior.
+\item \textbf{Formato y codificación.} Sin categorías mal escritas, mayúsculas inconsistentes ni tipos mixtos; las seis equivalencias con sus originales se cumplen en el 100\,\% de las filas.
+\item \textbf{Valores problemáticos.} 15 tarifas en 0, 116 sobre el límite de 1,5 × RIC y 7 edades menores de un año (lactantes). Ninguno es inverosímil: se documentarán como comportamiento, no como error.
+\end{enumerate}
+
+Resultan críticas \texttt{age} y \texttt{survived} por las preguntas del proyecto, y \texttt{embarked} por ser la clave de integración de la sección V.
+
+% RUBRICA IV (15 pts) - Reglas iniciales de limpieza y validacion. Debe incluir:
+%   reglas de calidad o validacion para variables importantes | criterios para
+%   corregir, conservar, excluir o marcar | referencia a la logica de validacion
+%   (matriz simple de reglas o tabla de control).
+\section{Reglas iniciales de limpieza y validación}
+Siguiendo los diez chequeos de calidad (Paraíso, 2026a) y la matriz operativa campo--regla--test--acción (Paraíso, 2026e), cada variable importante tiene una regla tipificada, una comprobación y un criterio para corregir, conservar, excluir o marcar. Se implementará como tabla de control, con \texttt{assert} y conteos antes y después de cada paso (Paraíso, 2026d).
+
+\begin{center}\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.9cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{3.7cm} >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Campo} & \textbf{Regla (tipo)} & \textbf{Test} & \textbf{Acción si no se cumple} \\
+\midrule
+\texttt{survived}, \texttt{pclass}, \texttt{sex} & Validez: dominio 0/1; 1--3; \texttt{male}/\texttt{female} & \texttt{isin()} sobre el dominio & Excluir el registro: son variables base \\
+\texttt{age} & Validez: vacío, o mayor que 0 y hasta 100 & \texttt{isna() | (gt(0) \& le(100))} & Vacío: marcar con \texttt{age\_missing}, sin imputar. Fuera de rango: marcar y revisar \\
+\texttt{fare} & Validez: numérico y no negativo & \texttt{ge(0)}; Q3 + 1,5 × RIC & En 0: marcar \texttt{fare\_zero}, conservar. Atípico: conservar y documentar \\
+\texttt{embarked}, \texttt{deck} & Completitud y validez: vacío, C/Q/S y A--G & \texttt{isna()}, \texttt{isin()} & \texttt{embarked} vacío: marcar; excluir solo por puerto. \texttt{deck}: resumir en \texttt{deck\_known} \\
+\texttt{sex}, \texttt{embarked}, \texttt{deck} & Codificación: etiquetas homogéneas, sin espacios ni variantes & \texttt{str.strip()} e \texttt{isin()} contra el catálogo & Normalizar el texto y registrar el cambio \\
+\texttt{sibsp}, \texttt{parch}, \texttt{alone} & Consistencia: enteros no negativos y \texttt{alone} igual a (\texttt{family\_size} = 1) & \texttt{assert} sobre la igualdad & Revisar el registro; no recalcular sin documentar \\
+\texttt{class}, \texttt{alive}, \texttt{embark\_town}, \texttt{who}, \texttt{adult\_male} & Consistencia: equivalen a su columna original & Igualdad fila a fila & Al 100\,\%: excluir sin pérdida. Si no: conservar e investigar \\
+\texttt{embarked}, \texttt{pclass} en los joins & Integridad de claves: únicas en \texttt{ref\_puerto} y \texttt{ref\_clase}, del mismo tipo y presentes en la base & \texttt{validate}, \texttt{indicator} & Revisar las no coincidencias; los 2 \texttt{embarked} vacíos deben quedar como \texttt{left\_only} \\
+Filas completas & Unicidad: sin filas idénticas & \texttt{duplicated().sum()} & Conservar y contar: sin identificador no hay evidencia de duplicación real \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+% RUBRICA V (15 pts) - Estrategia inicial de integracion. Debe incluir:
+%   una o varias fuentes | como se relacionan entre si | claves de integracion.
+%   Si no requiere integracion: indicarlo explicitamente y justificarlo.
+\section{Estrategia inicial de integración de datos}
+El proyecto trabaja con \textbf{una sola fuente de datos} (\texttt{titanic}), de modo que no hay integración entre orígenes distintos y el foco técnico está en la calidad, la preparación y la exploración. Para ejercitar la integración se construirán dos tablas de referencia: \texttt{ref\_puerto} (clave \texttt{embarked}), con el nombre del puerto según el diccionario de datos de la competencia (Kaggle, s.\,f.) y su país actual (información externa al dataset), y \texttt{ref\_clase} (clave \texttt{pclass}), con la etiqueta de cada clase. Antes del cruce se verificará la coherencia estructural (claves únicas y tipos compatibles) y semántica (todo código presente existe en la referencia y el puerto coincide con \texttt{embark\_town}). Ninguna se construirá a partir del objetivo, para no reintroducir información de \texttt{survived}.
+
+Las uniones serán \textit{left join} con \texttt{validate="many\_to\_one"} e \texttt{indicator} (The pandas development team, s.\,f.; Paraíso, 2026d), verificando que sigan siendo 891 filas, que las claves sean únicas y que los dos \texttt{embarked} faltantes no dupliquen ni pierdan filas.
+
+% RUBRICA VI (15 pts) - Transformaciones previstas. Debe incluir:
+%   transformaciones sobre variables relevantes | estandarizacion de formatos |
+%   recodificaciones, reagrupaciones o ajustes | tratamiento inicial de faltantes.
+\section{Transformaciones previstas para preparar el dataset}
+Todas las transformaciones se aplicarán sobre una copia (\texttt{titanic\_eda}), dejando intacto el original. Se prevé, en este orden: (1) estandarizar las etiquetas y tipificar las categóricas (\texttt{pclass} como ordinal; \texttt{sex}, \texttt{embarked} y \texttt{deck} como nominales); (2) derivar \texttt{family\_size}, \texttt{age\_missing}, \texttt{deck\_known}, \texttt{fare\_zero} y \texttt{age\_group} (cortes en 12, 18, 40 y 60 años, fijados de antemano), más \texttt{log1p} de \texttt{fare} para visualizar su cola derecha, que admite las 15 tarifas en 0; (3) integrar \texttt{ref\_puerto} y \texttt{ref\_clase}, contrastando los puertos con \texttt{embark\_town}; y (4) excluir las seis columnas redundantes una vez verificadas sus equivalencias, \texttt{alone} incluida tras comprobar que equivale a \texttt{family\_size} = 1.
+
+La codificación \textit{one-hot} y el escalamiento se aplicarán solo si el análisis posterior lo exige (Paraíso, 2026d). Los faltantes no se imputan en la base principal: se marcan con sus indicadores, y una imputación simple de \texttt{age} (mediana por sexo y clase) se evaluará solo como análisis de sensibilidad.
+
+% RUBRICA VII (15 pts) - Organizacion inicial del analisis exploratorio. Debe incluir:
+%   variables prioritarias | preguntas iniciales | tipos de analisis (univariado y
+%   bivariado) | medidas descriptivas o visualizaciones | posibles patrones,
+%   relaciones o anomalias a revisar.
+\section{Organización inicial del análisis exploratorio}
+Las variables prioritarias son \texttt{survived}, \texttt{sex}, \texttt{pclass}, \texttt{age}, \texttt{fare} y \texttt{family\_size}. Las medidas descriptivas incluyen n, media, mediana, desviación estándar, cuartiles y RIC, con la regla de 1,5 × RIC para marcar atípicos (Bruce et al., 2020), y cada gráfico se elige según el tipo de variable y la pregunta exploratoria (Paraíso, 2026b, 2026f).
+
+\begin{center}\footnotesize
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}X l >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Pregunta inicial} & \textbf{Análisis} & \textbf{Medida y visualización} \\
+\midrule
+¿Cómo se distribuyen la edad, la tarifa y la clase? & Univariado & n, media, mediana, desviación y RIC; histograma, densidad, caja y barras \\
+¿Cambia la supervivencia según el sexo y la clase? & Bivariado & Tasa y n por grupo; barras agrupadas \\
+¿Cómo se relacionan la edad y el tamaño familiar con sobrevivir? & Bivariado & Caja de \texttt{age} por \texttt{survived}; tasa y n por \texttt{age\_group} y \texttt{family\_size} \\
+¿Cómo se relacionan la tarifa, la clase y la edad? & Bivariado & Caja de \texttt{fare} por clase, dispersión y mapa de calor de correlaciones \\
+¿Dónde se concentran los faltantes? & Calidad & Porcentaje de faltantes de \texttt{age} y \texttt{deck} por grupo \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Como hipótesis a contrastar, no como conclusiones, se espera mayor supervivencia en mujeres y en primera clase, una relación entre tarifa y supervivencia que en buena parte refleja la clase y un efecto no lineal del tamaño familiar. Quedan para revisar los 116 atípicos de tarifa, las 15 tarifas en 0 y las edades menores de un año, distinguiendo el error de dato del caso raro pero válido y de la señal relevante (Universidad Andrés Bello, 2026). Toda asociación se leerá como tal y no como causa, y una relación demasiado perfecta se revisará como posible fuga de información (Paraíso, 2026c).
+
+% RUBRICA VIII (15 pts) - Decisiones, supuestos y limitaciones. Debe incluir:
+%   decisiones metodologicas adoptadas | supuestos iniciales |
+%   limitaciones del dataset, de la integracion o del alcance.
+\section{Decisiones metodológicas, supuestos y limitaciones iniciales}
+\textbf{Decisiones.} Conservar las filas idénticas, no imputar \texttt{age} ni \texttt{deck} en la base principal, no eliminar atípicos automáticamente, excluir \texttt{alive} antes de analizar y excluir \texttt{alone} tras validar \texttt{family\_size}.
+
+\textbf{Supuestos.} Cada fila es un pasajero distinto, aun con filas idénticas; \texttt{survived} es fiable; las tablas de referencia no aportan información del objetivo, porque ninguna se construye a partir de \texttt{survived}.
+
+\textbf{Limitaciones.} Una sola fuente real de datos; la ausencia de edad no es pareja entre grupos, por lo que los resultados con edad conocida pueden diferir; y el dataset no recoge la evacuación, de modo que ninguna asociación se lee como mecanismo.
+
+% RUBRICA IX (15 pts) + criterio APA (15 pts) - Bibliografia. Debe combinar:
+%   bibliografia del curso | documentacion tecnica | otras fuentes pertinentes.
+% Mismo autor y año: se ordenan por título y se distinguen con letras (APA 7).
+\section{Bibliografía}
+\begingroup\footnotesize\setlength{\parindent}{-0.9cm}\leftskip0.9cm\setlength{\parskip}{0pt}
+Bruce, P., Bruce, A., \& Gedeck, P. (2020). \textit{Practical statistics for data scientists: 50+ essential concepts using R and Python} (2.\textsuperscript{a} ed.). O'Reilly Media.
+
+Kaggle. (s.\,f.). \textit{Titanic: machine learning from disaster. Diccionario de datos} [Conjunto de datos]. \url{https://www.kaggle.com/competitions/titanic/data}
+
+Paraíso, S. (2026a). \textit{10 checks de calidad} [Infografía]. Universidad Andrés Bello.
+
+Paraíso, S. (2026b). \textit{Diseño visual} [Infografía]. Universidad Andrés Bello.
+
+Paraíso, S. (2026c). \textit{Outliers y correlaciones} [Podcast]. Universidad Andrés Bello.
+
+Paraíso, S. (2026d). \textit{Pandas limpieza + joins} [Apunte]. Universidad Andrés Bello.
+
+Paraíso, S. (2026e). \textit{Reglas de calidad} [Apunte]. Universidad Andrés Bello.
+
+Paraíso, S. (2026f). \textit{Relaciones y análisis visual} [Apunte]. Universidad Andrés Bello.
+
+The pandas development team. (s.\,f.). \textit{pandas.DataFrame.merge}. pandas documentation. Recuperado el 3 de diciembre de 2026, de \url{https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.merge.html}
+
+Universidad Andrés Bello. (2026). \textit{Fase 3 -- Notebook asociado al RISE: Outliers (error vs señal)} [Notebook de Jupyter]. MCDI503.
+
+Waskom, M. (s.\,f.). \textit{seaborn-data} [Conjunto de datos]. GitHub. Recuperado el 3 de diciembre de 2026, de \url{https://github.com/mwaskom/seaborn-data}\par
+\endgroup
+
+\end{document}
