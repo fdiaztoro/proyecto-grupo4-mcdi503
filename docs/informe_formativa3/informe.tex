@@ -1,0 +1,168 @@
+\documentclass[11pt,letterpaper]{article}
+
+% Se compila con XeLaTeX (dos pasadas): fontspec no funciona con pdfLaTeX.
+\usepackage{fontspec}
+\IfFontExistsTF{Arial}{\setmainfont{Arial}}{\setmainfont{TeX Gyre Heros}}
+
+\usepackage[left=2.0cm,right=2.0cm,top=1.6cm,bottom=1.4cm]{geometry}
+\usepackage[spanish,es-nodecimaldot]{babel}
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+
+\definecolor{negro}{HTML}{1A1A1A}
+\definecolor{gris}{HTML}{555555}
+\definecolor{grisclaro}{HTML}{8A8A8A}
+\hypersetup{colorlinks=true,linkcolor=negro,urlcolor=gris,
+  pdftitle={MCDI503 Formativa 3 - Grupo 4},pdflang={es-CL}}
+
+\renewcommand{\thesection}{\Roman{section}}
+\titleformat{\section}{\normalsize\bfseries\color{negro}}{\thesection.}{0.5em}{}
+\titlespacing*{\section}{0pt}{0.6em}{0.2em}
+\renewcommand{\baselinestretch}{1.07} % equivale al interlineado 1,15 de Word
+
+\pagestyle{fancy}\fancyhf{}
+\fancyfoot[L]{\footnotesize\color{gris}Magíster en Ciencia de Datos e Inteligencia Artificial}
+\fancyfoot[R]{\footnotesize\color{gris}\thepage}
+\renewcommand{\headrulewidth}{0pt}\renewcommand{\footrulewidth}{0.4pt}
+
+\setlength{\parindent}{0pt}\setlength{\parskip}{0.16em}
+\setlength{\emergencystretch}{2em}\renewcommand{\arraystretch}{1.05}
+
+\begin{document}
+\pagenumbering{arabic}
+\thispagestyle{empty}
+
+\begin{center}
+\vspace*{-0.5cm}
+\includegraphics[height=1.7cm]{logo_unab.png}\\[0.25cm]
+{\footnotesize\color{gris}\MakeUppercase{Magíster en Ciencia de Datos e Inteligencia Artificial}}\\[0.12cm]
+{\footnotesize\color{grisclaro}MCDI503: Exploración Inteligente para la Ciencia de Datos}\\[0.4cm]
+{\large\bfseries\color{negro} Evaluación Formativa 3}\\[0.18cm]
+{\normalsize\color{negro} Avance del proyecto, Fase 4 --- Plan de ingeniería de variables y criterios de selección}\\[0.2cm]
+{\small\itshape\color{gris} Informe técnico grupal}
+\end{center}
+
+\vspace{0.2cm}
+\begin{flushleft}\footnotesize
+\setlength{\extrarowheight}{1pt}
+\begin{tabularx}{\linewidth}{@{}>{\bfseries\color{negro}}l >{\raggedright\arraybackslash}X@{}}
+Nombre integrante/s: & Felipe Díaz Toro, Pablo Ríos Passteni, Guillermo Subiabre Chacón, Ninoska Yévenes Hernández \\
+Curso: & MCDI503 Exploración Inteligente para la Ciencia de Datos \\
+Dataset: & \texttt{titanic} (repositorio \texttt{seaborn-data}; Waskom, s.\,f.) \\
+Docente y fecha: & Sergio Paraíso Medina \textperiodcentered\ 10 de diciembre de 2026 \\
+\end{tabularx}
+\end{flushleft}
+
+\vspace{0.15cm}{\color{grisclaro}\hrule height 0.4pt}\vspace{0.15cm}
+
+% RUBRICA I (15 pts). Debe incluir: titulo claro y breve | referencia explicita al
+% proyecto y al cierre del curso | coherencia con el problema o foco analitico.
+\section{Título del avance y foco del pipeline final}
+\textbf{Del análisis exploratorio al pipeline: ingeniería de variables y selección preliminar para explicar la supervivencia en el Titanic.} Este avance planifica el cierre técnico del proyecto: convertir el dataset diagnosticado y explorado en las Fases 2 y 3 en un conjunto de variables listo para modelar. Mantiene el foco de todo el curso —qué características se asocian con sobrevivir— y el mismo dataset, de modo que cada transformación responde a un hallazgo del análisis previo y no a una costumbre técnica.
+
+% RUBRICA II (15 pts). Debe incluir: contextualizacion del problema | objetivo
+% general del cierre y su vinculo con el analisis previo | dataset o fuentes.
+\section{Contexto del proyecto y objetivo del cierre}
+El naufragio del Titanic (1912) dejó registros individuales de pasajeros que permiten estudiar qué características se vinculan con haber sobrevivido. Las fases anteriores dejaron un dataset diagnosticado, limpio y explorado: 891 pasajeros, sin filas eliminadas y sin faltantes imputados, con los problemas de calidad marcados en lugar de corregidos a la fuerza.
+
+\textbf{Objetivo del cierre.} Construir un pipeline reproducible que transforme ese dataset en una representación apta para modelamiento predictivo, con las variables seleccionadas de forma justificada y cada decisión trazable. Se continúa con \texttt{titanic} de \texttt{seaborn-data} (Waskom, s.\,f.), más las dos tablas de referencia derivadas que la Fase 2 integró y validadas con \texttt{merge} (The pandas development team, s.\,f.).
+
+\textbf{Qué aporta el análisis previo.} El EDA entregó la línea base (38,4 \% de supervivencia) y cuatro resultados que orientan esta fase: el sexo separa más que ninguna otra variable; la clase pesa de forma desigual según el sexo; la edad separa solo en los extremos; y la tarifa es fuertemente asimétrica. Cada uno motiva una decisión de las secciones III a V.
+
+% RUBRICA III (15 pts). Debe incluir: variables a transformar o normalizar | tipo de
+% transformacion y proposito analitico | relacion con los hallazgos del EDA previo.
+\section{Transformaciones y normalizaciones planificadas}
+Siguiendo el recorrido del notebook de la fase (Universidad Andrés Bello, 2026), cada transformación se somete a las cuatro preguntas de la infografía del curso (Paraíso, 2026b): qué problema tiene la variable, qué mejora se espera, si la nueva representación será más fácil o más difícil de explicar, y si introduce fuga de información o ruido.
+
+\begin{center}\footnotesize
+\begin{tabularx}{\linewidth}{@{}l l >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Variable} & \textbf{Transformación} & \textbf{Problema que resuelve y hallazgo que la motiva} \\
+\midrule
+\texttt{fare} & Logarítmica, \texttt{log1p} & Asimetría fuerte: media 32,20 contra mediana 14,45 y desviación 49,69. \texttt{log1p} baja el coeficiente de asimetría de 4,79 a 0,39, y se usa en vez de \texttt{log} porque 15 tarifas valen 0 \\
+\texttt{age} & Recodificación en tramos & Las medianas de ambos grupos coinciden en 28 años, pero por tramos la edad sí separa. Los cortes (12, 18, 40, 60) se fijan antes de mirar las tasas \\
+\texttt{sex} & Codificación binaria & Dos categorías: basta un indicador. Es la variable de mayor separación del EDA \\
+\texttt{embarked} & \textit{One-hot}, con nivel propio para el faltante & Tres puertos sin orden natural. Los 2 faltantes quedan como nivel explícito, no se imputan \\
+\texttt{pclass} & Se mantiene ordinal & El orden 1 < 2 < 3 es informativo; convertirla a \textit{one-hot} perdería esa estructura \\
+\texttt{family\_size} & Recodificación en tramos & Los tamaños 5 a 11 reúnen pocos casos y sus tasas son inestables; se agrupan en \textit{solo}, \textit{2 a 4} y \textit{5 o más} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\textbf{Escalamiento: previsto, no automático.} Se aplicará solo si la técnica posterior lo exige, y ajustado únicamente sobre el conjunto de entrenamiento para no filtrar información del de prueba. Con árboles de decisión, por ejemplo, sería innecesario.
+
+% RUBRICA IV (15 pts). Debe incluir: definicion de las variables nuevas | logica de
+% combinacion, recodificacion o derivacion | valor esperado para el analisis posterior.
+\section{Nuevas variables propuestas}
+\begin{itemize}[nosep,leftmargin=*,topsep=1pt]
+\item \textbf{\texttt{fare\_per\_person}, es decir \texttt{fare} dividida por \texttt{family\_size}.} El EDA dejó ver que la tarifa cubre al grupo y no al pasajero: su mediana pasa de 8,14 entre quienes viajan solos a 26,00 entre quienes viajan en pareja. Dividirla por el tamaño del grupo la vuelve comparable entre pasajeros, y el resultado ordena las clases de forma limpia (medianas de 33,76, 13,00 y 7,75). Valor esperado: separar el precio del pasaje del tamaño de la familia, que hoy están confundidos en una sola variable.
+\item \textbf{\texttt{is\_child}, verdadera si la edad es menor que 13.} El hallazgo de la Fase 3 es que la edad separa en las colas: sobrevive el 58,0 \% de los 69 menores de 13 años frente al 38,8 \% del resto. Un indicador binario captura ese salto sin arrastrar el ruido del centro de la distribución, donde no hay diferencia.
+\item \textbf{\texttt{sexo\_x\_clase}}, interacción de \texttt{sex} y \texttt{pclass}. El EDA mostró que la clase afecta de forma desigual según el sexo: entre mujeres, pasar de primera a tercera cuesta 46,8 puntos; entre hombres, 23,4. Una variable de interacción representa ese comportamiento conjunto, que ningún término por separado recoge.
+\item \textbf{Marcadores ya existentes} (\texttt{age\_missing}, \texttt{deck\_known}, \texttt{fare\_zero}) pasan a ser variables del pipeline: permiten que los registros con datos ausentes participen del análisis en lugar de ser descartados o rellenados.
+\end{itemize}
+
+% RUBRICA V (15 pts). Debe incluir: criterios de relevancia analitica o predictiva |
+% criterios de redundancia, interpretabilidad o consistencia | identificacion
+% preliminar de variables a conservar, descartar o revisar, con justificacion.
+\section{Criterios preliminares de selección de características}
+Se aplican cuatro criterios, en este orden: \textbf{(1) integridad}, descartar lo que no se puede sostener por exceso de faltantes; \textbf{(2) ausencia de fuga}, excluir toda variable construida a partir del objetivo; \textbf{(3) relevancia}, conservar lo que mostró asociación con la supervivencia en el análisis bivariado; y \textbf{(4) no redundancia}, elegir una sola representación cuando dos variables miden lo mismo.
+
+\begin{center}\footnotesize
+\begin{tabularx}{\linewidth}{@{}l l >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Variable} & \textbf{Decisión} & \textbf{Justificación} \\
+\midrule
+\texttt{sex}, \texttt{pclass} & Conservar & Mayor separación observada; brecha de 55,3 y 38,8 puntos \\
+\texttt{fare\_log} o \texttt{fare\_per\_person} & Revisar & Correlación 0,32 con supervivencia, la más alta entre las numéricas. Se decidirá cuál conservar: miden lo mismo con distinta corrección \\
+\texttt{age}, \texttt{age\_group}, \texttt{is\_child} & Revisar & Aportan en las colas, no en el centro. Se comparará la versión continua con las recodificadas \\
+\texttt{family\_size} & Conservar & Resume el acompañamiento en una variable interpretable \\
+\texttt{sibsp}, \texttt{parch} & Descartar & Redundantes con \texttt{family\_size}: Spearman de 0,85 y 0,80, muy por encima del umbral habitual para considerar dos variables intercambiables (Bruce et al., 2020). Conservar las tres sería contar lo mismo tres veces \\
+\texttt{deck} & Descartar & 77,2 \% de faltantes, concentrados en segunda y tercera clase. Se conserva solo \texttt{deck\_known} \\
+\texttt{alive} & \textbf{Descartar} & Reproduce \texttt{survived} fila a fila. Incluirla daría un desempeño perfecto sin haber aprendido nada \\
+\texttt{embarked} & Revisar & Asociación débil; se evaluará si aporta por sobre la clase \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+% RUBRICA VI (15 pts). Debe incluir: como se registraran transformaciones, variables
+% creadas y decisiones | secciones, convenciones o elementos del notebook final |
+% correspondencia entre notebook, informe final y presentacion.
+\section{Estrategia de documentación reproducible del pipeline}
+\textbf{Registro de decisiones.} Cada transformación se documenta con el bloque que el equipo usa desde la Fase 1: pregunta, acción, decisión con su porqué y resultado. Se agrega una tabla de control con el nombre de la variable, su origen, la transformación aplicada y su efecto medible, de modo que el antes y el después de cada paso queden a la vista.
+
+\textbf{Convenciones del notebook final.} Secciones numeradas según el entregable; dataset original intacto y toda transformación sobre una copia; semilla fija; verificación del origen por contenido; y \texttt{assert} que detienen la ejecución si un paso no produce lo esperado. Se entrega ejecutado de principio a fin.
+
+\textbf{Correspondencia entre productos.} El notebook es la evidencia técnica, el informe sintetiza y remite a sus secciones por número, y la presentación toma de ambos sin introducir resultados nuevos. El repositorio mantiene ramas por integrante y revisión por \textit{pull request}, lo que deja trazable cada cambio.
+
+% RUBRICA VII (15 pts). Debe incluir: decisiones tecnicas adoptadas | supuestos sobre
+% los datos o su uso posterior | limitaciones y advertencias.
+\section{Decisiones metodológicas, supuestos y limitaciones}
+\textbf{Decisiones.} No imputar en la base principal y marcar los faltantes; fijar los cortes de las variables recodificadas antes de observar las tasas; excluir \texttt{alive} de forma permanente; y tratar el escalamiento como condicional a la técnica, no como paso por defecto.
+
+\textbf{Supuestos.} Cada fila corresponde a un pasajero distinto, ya que el dataset carece de identificador. La tarifa registrada corresponde al billete del grupo, supuesto en el que se apoya \texttt{fare\_per\_person}. Las variables derivadas no incorporan información del objetivo, condición que se verificará antes de cerrar el pipeline.
+
+\textbf{Limitaciones y advertencias.} La ausencia de edad (19,9 \%) se asocia con la clase y con la supervivencia, de modo que toda variable construida sobre \texttt{age} hereda esa selección. Los grupos extremos son pequeños —22 pasajeros de 61 o más años— y sus tasas son inestables. El dataset no recoge el proceso de evacuación, por lo que ninguna variable puede interpretarse como mecanismo causal. Por último, el riesgo que el apunte del curso señala como más frecuente en esta fase es el \textit{leakage} (Paraíso, 2026a): toda variable nueva se revisará contra ese criterio antes de incorporarse.
+
+\section{Bibliografía}
+\begingroup\footnotesize\setlength{\parindent}{-0.8cm}\leftskip0.8cm\setlength{\parskip}{0pt}\raggedright
+Bruce, P., Bruce, A., \& Gedeck, P. (2020). \textit{Practical statistics for data scientists: 50+ essential concepts using R and Python} (2.\textsuperscript{a} ed.). O'Reilly Media.
+
+Paraíso, S. (2026a). \textit{Resumen libro: Feature eng + validación} [Apunte]. Universidad Andrés Bello.
+
+Paraíso, S. (2026b). \textit{Transformaciones} [Infografía]. Universidad Andrés Bello.
+
+The pandas development team. (s.\,f.). \textit{pandas.DataFrame.merge}. pandas documentation. \url{https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.merge.html}
+
+Universidad Andrés Bello. (2026). \textit{Fase 4: ingeniería de variables y selección preliminar} [Notebook]. MCDI503.
+
+Waskom, M. (s.\,f.). \textit{seaborn-data} [Conjunto de datos]. GitHub. \url{https://github.com/mwaskom/seaborn-data}
+\endgroup
+
+\end{document}
