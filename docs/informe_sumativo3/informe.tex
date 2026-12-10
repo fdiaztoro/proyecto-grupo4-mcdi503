@@ -46,7 +46,7 @@ Nombre integrante/s: & Felipe Díaz Toro, Pablo Ríos Passteni, Guillermo Subiab
 Curso: & MCDI503 Exploración Inteligente para la Ciencia de Datos \\
 Dataset: & \texttt{titanic} (repositorio \texttt{seaborn-data}; Waskom, s.\,f.) \\
 Docente y fecha: & Sergio Paraíso Medina \textperiodcentered\ 13 de diciembre de 2026 \\
-Entregables: & Este informe, el notebook \texttt{mcdi503\_f4\_sumativo\_grupo4.ipynb} ejecutado de principio a fin, y la presentación final en video \\
+Productos del entregable: & Este informe, el notebook \texttt{mcdi503\_f4\_sumativo\_grupo4.ipynb} ejecutado de principio a fin, y la presentación final en video \\
 \end{tabularx}
 \end{flushleft}
 
@@ -92,7 +92,7 @@ El eje de esta sección es una distinción que atraviesa todo el pipeline: las t
 \end{tabularx}
 \end{center}
 
-\textbf{La evidencia de que no hubo fuga.} Tras estandarizar, el conjunto de entrenamiento queda con media 0 y desviación 1, como corresponde. El de prueba \textbf{no}: queda en −0,036 y 0,058, con desviaciones 0,995 y 0,944. Esa asimetría es la señal buscada: si prueba también estuviera centrado en 0, significaría que el escalador se reajustó con él. Hay \texttt{assert} que detienen el notebook si esa condición dejara de cumplirse.
+\textbf{Control del ajuste.} El preprocesador se ajusta con entrenamiento y se reutiliza para transformar prueba. El notebook compara las medianas y los parámetros de escalado con los calculados a partir del entrenamiento. Las medias de prueba (−0,036 y 0,058) se reportan como estadísticos descriptivos (notebook, IV).
 
 La decisión de la Sumativa 2 de no imputar en la base principal se mantiene: \texttt{titanic} conserva sus 177 edades ausentes. La imputación ocurre dentro del pipeline y viaja acompañada de \texttt{age\_missing}, de modo que la ausencia sigue siendo información disponible.
 
@@ -102,22 +102,22 @@ La decisión de la Sumativa 2 de no imputar en la base principal se mantiene: \t
 Seis variables construidas con una función sin estado, ninguna usando \texttt{survived}. Antes de crear cada una se respondieron las tres preguntas del apunte: qué hallazgo representa, cómo cambia la interpretación y qué aporta que no estuviera ya (Paraíso, 2026b). El notebook registra para cada una sus variables de origen, la regla, la pregunta del proyecto que responde y su utilidad esperada (notebook, V):
 
 \begin{itemize}[nosep,leftmargin=*,topsep=1pt]
-\item \textbf{\texttt{family\_size}}, es decir \texttt{sibsp} + \texttt{parch} + 1. Sustituye dos variables por una sin perder información.
+\item \textbf{\texttt{family\_size}} suma \texttt{sibsp} + \texttt{parch} + 1. Resume el tamaño familiar y omite la composición por parentesco.
 \item \textbf{\texttt{family\_group}} (solo / 2 a 4 / 5 o más). Las tasas por tamaño exacto son inestables en los grupos grandes, de 6 a 22 pasajeros. Los cortes tienen criterio sustantivo (viajar solo, núcleo pequeño, familia numerosa) y se fijaron antes de mirar las tasas.
 \item \textbf{\texttt{age\_group}} (cortes en 12, 18, 40 y 60 años: niñez, mayoría de edad, adultez y adulto mayor). Responde al hallazgo central del EDA: las medianas de edad coinciden en 28 años pero la edad separa en las colas. Un término lineal no captura ese patrón en U.
-\item \textbf{\texttt{fare\_per\_person}}, es decir \texttt{fare} dividida por \texttt{family\_size}. En entrenamiento, la mediana de \texttt{fare} pasa de 8,33 entre quienes viajan solos a 26,00 en grupos de dos y a 69,55 en el de once: la tarifa corresponde al billete y no al pasajero. Dividirla separa cuánto costaba el pasaje de cuánta gente venía en él.
+\item \textbf{\texttt{fare\_per\_person}} divide \texttt{fare} por \texttt{family\_size}. La mediana de la tarifa sube de 8,33 en viajeros solos a 26,00 en grupos de dos y 69,55 en el de once. Esto motiva explorar la tarifa por tamaño familiar.
 \item \textbf{\texttt{fare\_pp\_log}}. \texttt{fare\_per\_person} queda aún más asimétrica que \texttt{fare} (7,76 contra 4,79), así que necesita la misma corrección: \texttt{log1p} la deja en 0,66.
 \item \textbf{\texttt{sex\_pclass}}. La clase afecta desigual según el sexo: 46,8 puntos de caída entre mujeres contra 23,4 entre hombres. Si ambos efectos solo se sumaran, la supervivencia esperada se alejaría de la observada hasta en 10,7 puntos y llegaría a un imposible 100,9 \% en mujeres de primera: la interacción recoge lo que la suma no explica.
 \end{itemize}
 
-\textbf{Una advertencia explícita.} El diccionario de datos de la fuente (Kaggle, s.\,f.) no precisa si la tarifa es por billete o por pasajero. \texttt{fare\_per\_person} descansa en una inferencia a partir del comportamiento observado, no en un dato confirmado, y por eso queda clasificada como \textit{revisar} y no como decisión cerrada.
+El diccionario de datos (Kaggle, s.\,f.) deja sin precisar la unidad de la tarifa. La hipótesis de una tarifa por billete compartido queda por verificar y \texttt{fare\_per\_person} sigue en \textit{revisar}.
 
 % RUBRICA: Seleccion preliminar y justificacion (6 pts). Debe incluir:
 % criterios | variables priorizadas, conservadas o descartadas | justificacion.
 \section{Selección preliminar de características}
 Cuatro criterios, ninguno como único: \textbf{relevancia} (Spearman y V de Cramér sobre el conjunto de entrenamiento, más aporte comprobado en validación cruzada), \textbf{redundancia} (correlación entre predictoras y equivalencias exactas), \textbf{interpretabilidad} y \textbf{viabilidad}, que incluye la ausencia de fuga.
 
-\textbf{Resultado: 9 conservar, 5 revisar, 10 descartar} (Tabla 2; notebook, VI.4). \texttt{sibsp} y \texttt{parch} se descartan por redundancia con \texttt{family\_size} (Spearman 0,84 y 0,81, sobre el umbral habitual para tratar dos variables como intercambiables; Bruce et al., 2020), y cinco columnas por equivalencia exacta, verificada fila a fila junto con la de \texttt{alive}. Los pares \texttt{age}/\texttt{age\_group} y \texttt{family\_size}/\texttt{family\_group} se conservan juntos a propósito: la variable continua aporta la tendencia y los tramos, la forma no lineal; no repiten información, como sí lo hacen \texttt{sibsp} y \texttt{parch}.
+\textbf{Resultado: 9 conservar, 5 revisar, 10 descartar} (Tabla 2, notebook VI.4). \texttt{family\_size} se correlaciona con \texttt{sibsp} (0,84) y \texttt{parch} (0,81, Spearman). Se priorizó el tamaño familiar y se aceptó perder la composición por parentesco para simplificar el modelo. Se descartaron cinco columnas por equivalencia verificada fila a fila, además de \texttt{alive} por fuga. Los pares \texttt{age}/\texttt{age\_group} y \texttt{family\_size}/\texttt{family\_group} se conservan para representar tendencias y efectos por tramo.
 
 \noindent\begin{minipage}{\linewidth}
 \begin{center}\footnotesize
@@ -190,7 +190,7 @@ La matriz final queda en \textbf{712 × 18} para entrenamiento, sin faltantes y 
 \section{Decisiones metodológicas, supuestos y limitaciones}
 \textbf{Decisiones.} Separar transformaciones sin estado de las que aprenden; particionar antes de ajustar cualquier parámetro; no imputar en la base original; usar el modelo solo como verificación; e incluir un control con fuga a propósito para exhibir su efecto.
 
-\textbf{Supuestos.} Cada fila es un pasajero distinto, ya que no hay identificador. \texttt{survived} es un registro fiable del desenlace. La ausencia de edad no es aleatoria y por eso se marca en vez de rellenarse en silencio. La tarifa corresponde al billete y no al pasajero: inferencia observada, no dato documentado.
+\textbf{Supuestos.} Cada fila es un pasajero distinto, ya que no hay identificador. \texttt{survived} es un registro fiable del desenlace. La ausencia de edad no es aleatoria y por eso se marca en vez de rellenarse en silencio. La tarifa por billete compartido se trata como hipótesis.
 
 \textbf{Limitaciones.} Con 891 observaciones, diferencias de métrica del orden de 0,01 no se distinguen del ruido. El dataset no trae nombre, billete ni camarote, así que no hay agrupaciones por billete compartido ni por familia. Las técnicas para texto libre y alta cardinalidad no aplican: ninguna columna es texto libre y la de mayor cardinalidad es \texttt{deck}, con 7 niveles. El conjunto de prueba no se evaluó ni participó en ninguna decisión, a propósito. Y ninguna asociación es causal: el dataset no recoge el proceso de evacuación, por lo que las variables describen quién sobrevivió, no por qué.
 
@@ -206,7 +206,7 @@ Paraíso, S. (2026b). \textit{Resumen libro: Feature eng + validación} [Apunte]
 
 Paraíso, S. (2026c). \textit{Transformaciones} [Infografía]. Universidad Andrés Bello.
 
-Pedregosa, F., Varoquaux, G., Gramfort, A., Michel, V., Thirion, B., Grisel, O., \ldots{} Duchesnay, É. (2011). Scikit-learn: Machine learning in Python. \textit{Journal of Machine Learning Research}, \textit{12}, 2825--2830.
+Pedregosa, F., Varoquaux, G., Gramfort, A., Michel, V., Thirion, B., Grisel, O., Blondel, M., Prettenhofer, P., Weiss, R., Dubourg, V., Vanderplas, J., Passos, A., Cournapeau, D., Brucher, M., Perrot, M., \& Duchesnay, É. (2011). Scikit-learn: Machine learning in Python. \textit{Journal of Machine Learning Research}, \textit{12}(85), 2825--2830. \url{https://www.jmlr.org/papers/v12/pedregosa11a.html}
 
 Universidad Andrés Bello. (2026). \textit{Fase 4: ingeniería de variables y selección preliminar} [Notebook]. MCDI503.
 

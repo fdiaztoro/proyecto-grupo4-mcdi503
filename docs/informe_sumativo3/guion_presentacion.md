@@ -50,13 +50,13 @@ Solo los cuatro que motivan decisiones de la Fase 4. Cada uno se enuncia con su 
 
 **El momento que vale la pena detenerse (≈1 min).** La mediana de edad aprendida solo con entrenamiento es **28,50**; con el dataset completo habría sido **28,00**. Medio año de diferencia. El punto no es la magnitud sino el principio: si se imputa con 28,00, los registros de prueba participan del cálculo del valor con que luego se los rellena.
 
-**Evidencia visual de que se respetó:** tras estandarizar, entrenamiento queda en media 0 y desviación 1; prueba queda en **−0,036 y 0,058**. Que prueba *no* esté centrada es la prueba de que el escalador no se reajustó.
+**Cómo mostrar el control del ajuste.** Mostrar el código que ajusta el preprocesador con entrenamiento y lo reutiliza para transformar prueba. El notebook comprueba las medianas, medias y varianzas respecto de las calculadas en entrenamiento. Las medias de prueba, **−0,036 y 0,058**, describen el resultado de aplicar esos parámetros.
 
 **Variables derivadas (≈2 min).** Mencionar las seis, detenerse en una:
 
-> `fare_per_person`. En el conjunto de entrenamiento, la mediana de `fare` pasa de 8,33 entre quienes viajan solos a 26,00 entre quienes viajan en pareja y a 69,55 en el grupo de once. Eso indica que la tarifa es del **billete**, no del pasajero: hoy esa variable mezcla cuánto costaba el pasaje con cuánta gente venía. Dividirla las separa, y las medianas por clase quedan escalonadas: 35,50 / 13,00 / 7,75.
+> La mediana de la tarifa sube de 8,33 entre quienes viajan solos a 26,00 en grupos de dos y 69,55 en el grupo de once. Esto motiva explorar la tarifa dividida por el tamaño familiar. La hipótesis de que varios pasajeros compartían el mismo billete queda por verificar.
 
-**Decir también la limitación:** el diccionario de la fuente no confirma el supuesto, así que la variable queda en *revisar*, no cerrada.
+**Límites de las derivadas.** La tarifa por tamaño familiar queda en *revisar* porque la fuente no documenta la unidad de la tarifa. `family_size` conserva el total del grupo familiar y pierde la distinción entre tipos de parentesco. Se priorizó el total por su simplicidad e interpretabilidad.
 
 ## 5 · Selección preliminar (4 min)
 
