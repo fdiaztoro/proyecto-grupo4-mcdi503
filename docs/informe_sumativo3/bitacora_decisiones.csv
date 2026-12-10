@@ -1,5 +1,5 @@
 ﻿id,sección,variable / bloque,acción,propósito (hallazgo del EDA),efecto observado,riesgo revisado,decisión
-D01,IV,fare,log1p,"Asimetría 4,79: media 32,20 contra mediana 14,45 (EDA, Sumativa 2)","Asimetría baja de 4,79 a 0,39; distribución casi simétrica",Cambia la unidad: ya no es dinero. Se conserva fare original para interpretar,conservar
+D01,IV,fare,log1p,"Asimetría 4,79: media 32,20 contra mediana 14,45 (EDA, Sumativa 2)","Asimetría baja de 4,79 a 0,39; distribución casi simétrica","Cambia la unidad: ya no es dinero. fare_log sustituye a fare, que se descarta en VI",conservar
 D02,IV,"age_missing, deck_known, fare_zero",marcadores 0/1,"Faltantes no aleatorios y 15 tarifas en 0 (EDA, Sumativa 2)","177, 203 y 15 filas marcadas; ninguna fila se pierde",Sin estado: no miran otras filas ni el objetivo,conservar
 D03,IV,conjunto completo,partición estratificada 80/20,Las transformaciones con estado no deben aprender del conjunto de prueba,"712 entrenamiento y 179 prueba; 38,3 % y 38,5 % de supervivencia","Sin estratificar, los conjuntos podrían diferir en la tasa base",conservar
 D04,IV,age,imputación por mediana dentro del pipeline,"19,9 % de faltantes; los modelos no admiten vacíos","Mediana 28,50 aprendida solo con entrenamiento (28,00 si se usara todo)",Fuga si se ajustara con el dataset completo; age_missing conserva el hecho,conservar
@@ -22,7 +22,7 @@ D20,VI,family_size,selección preliminar,Redundancia,Sustituye a sibsp y parch s
 D21,VI,family_group,selección preliminar,Interpretabilidad,Agrega la forma no lineal que family_size no recoge; tramos estables,Revisado contra fuga y redundancia,conservar
 D22,VI,age_group,selección preliminar,Interpretabilidad,Agrega el patrón en U que la edad continua no representa,Revisado contra fuga y redundancia,conservar
 D23,VI,embarked,selección preliminar,Relevancia,Asociación modesta pero no redundante con las demás,Revisado contra fuga y redundancia,conservar
-D24,VI,deck_known,selección preliminar,Viabilidad,"Asociación alta (0,354), pero refleja el registro y sobre todo la clase; ΔAUC +0.003 ± 0.004",Revisado contra fuga y redundancia,revisar
+D24,VI,deck_known,selección preliminar,Viabilidad,"Asociación alta (0,354), pero refleja el registro y sobre todo la clase, y podría haberse anotado después del desenlace; ΔAUC +0.003 ± 0.004",Revisado contra fuga y redundancia,revisar
 D25,VI,fare_zero,selección preliminar,Relevancia,Solo 15 casos; se mantiene para poder aislarlos; ΔAUC +0.000 ± 0.001,Revisado contra fuga y redundancia,revisar
 D26,VI,fare_per_person,selección preliminar,Viabilidad,Depende del supuesto no confirmado de que fare es por billete; ΔAUC -0.001 ± 0.003,Revisado contra fuga y redundancia,revisar
 D27,VI,fare_pp_log,selección preliminar,Redundancia,Correlacionada con fare_log; elegir una de las dos; ΔAUC -0.000 ± 0.001,Revisado contra fuga y redundancia,revisar
