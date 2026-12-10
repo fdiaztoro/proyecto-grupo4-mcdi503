@@ -66,15 +66,18 @@ El naufragio del Titanic (1912) dejó registros individuales de pasajeros que pe
 
 \textbf{Relación con el análisis previo.} El pipeline no parte de cero: cada decisión se amarra a un hallazgo. La asimetría de la tarifa motiva la transformación logarítmica; el patrón en U de la edad motiva los tramos; la desigualdad del efecto de la clase según el sexo motiva una interacción; y la fuga detectada en \texttt{alive} motiva su descarte permanente.
 
-\textbf{Alcance.} No se construye un modelo final. La regresión logística de la sección V es un instrumento de verificación de utilidad de las variables, no un candidato, y el conjunto de prueba se mantiene sin evaluar para una etapa posterior.
+\textbf{Alcance.} \textit{Incluye} transformaciones, variables derivadas, selección preliminar y documentación reproducible, guiadas por los materiales de la fase (Paraíso, 2026a, 2026b, 2026c). \textit{No incluye} un modelo final, ajuste de hiperparámetros ni evaluación del conjunto de prueba: la regresión logística de la sección V solo verifica la utilidad de las variables, usando únicamente el conjunto de entrenamiento, y el de prueba queda intacto para una etapa posterior.
+
+\textbf{Valor para la toma de decisiones.} El pipeline informa tres tipos de decisiones. \textit{De modelamiento:} qué variables usar, cuáles revisar y cuáles no usar nunca, con \texttt{alive} como caso extremo, porque un modelo que la usara decidiría sobre una métrica falsa. \textit{De interpretación:} qué perfiles concentran la menor supervivencia (hombres de segunda y tercera clase, mayores de 60 y familias de cinco o más) y dónde la evidencia es débil por falta de casos. \textit{De gestión de datos:} la ausencia de edad y de cubierta se concentra en tercera clase, de modo que la calidad del registro condiciona qué grupos pueden analizarse bien.
 
 % RUBRICA: Transformaciones y normalizaciones aplicadas (9 pts). Debe incluir:
 % variables transformadas | tipo, proposito y pertinencia segun el EDA |
 % efecto sobre los datos y coherencia con los hallazgos.
 \section{Transformaciones y normalizaciones aplicadas}
-El eje de esta sección es una distinción que atraviesa todo el pipeline: las transformaciones \textbf{sin estado} aplican una fórmula fija por fila y no aprenden nada, de modo que pueden aplicarse antes de particionar; las \textbf{con estado} aprenden parámetros (mediana, media, desviación, categorías) y solo pueden ajustarse con el conjunto de entrenamiento (notebook, IV).
+El eje de esta sección es una distinción que atraviesa todo el pipeline: las transformaciones \textbf{sin estado} aplican una fórmula fija por fila y no aprenden nada, de modo que pueden aplicarse antes de particionar; las \textbf{con estado} aprenden parámetros (mediana, media, desviación, categorías) y solo pueden ajustarse con el conjunto de entrenamiento, porque de lo contrario el conjunto de prueba influiría en sus propios valores (Paraíso, 2026b). Cada transformación se sometió a las cuatro preguntas de la infografía del curso: qué problema tiene la variable, qué mejora se espera, si se vuelve más fácil o más difícil de explicar y si introduce fuga o ruido (Paraíso, 2026c; notebook, IV).
 
 \begin{center}\footnotesize
+\textbf{Tabla 1.} \textit{Transformaciones aplicadas, hallazgo que las motiva y efecto medido}\\[2pt]
 \begin{tabularx}{\linewidth}{@{}l l >{\raggedright\arraybackslash}X@{}}
 \toprule
 \textbf{Variable} & \textbf{Transformación} & \textbf{Hallazgo que la motiva y efecto medido} \\
@@ -84,7 +87,7 @@ El eje de esta sección es una distinción que atraviesa todo el pipeline: las t
 \texttt{age}, \texttt{fare\_log} & Estandarización & Escalas muy distintas. Entrenamiento queda en media 0 y desviación 1; prueba en \textbf{−0,036} y \textbf{0,058} \\
 \texttt{pclass} & Codificación ordinal \texttt{[1,2,3]} & El orden es informativo (63,0 \%, 47,3 \% y 24,2 \% de supervivencia). \textit{One-hot} habría borrado la distancia entre clases \\
 \texttt{sex}, \texttt{embarked} & Moda + \textit{one-hot} & Sin orden natural: codificarlas con enteros inventaría una jerarquía. Moda aprendida: \texttt{S} \\
-\texttt{deck} & No se codifica & 77,2 \% de faltantes, sobre el umbral del 30 \% del apunte. Su información queda en \texttt{deck\_known} \\
+\texttt{deck} & No se codifica & 77,2 \% de faltantes, sobre el umbral del 30 \% usado en la Sumativa 2. Su información queda en \texttt{deck\_known} \\
 \bottomrule
 \end{tabularx}
 \end{center}
@@ -96,15 +99,15 @@ La decisión de la Sumativa 2 de no imputar en la base principal se mantiene: \t
 % RUBRICA: Diseno y pertinencia de variables derivadas (6 pts). Debe incluir:
 % variables implementadas | logica de construccion | valor analitico esperado.
 \section{Variables derivadas o creadas}
-Seis variables construidas con una función sin estado, ninguna usando \texttt{survived} (notebook, V):
+Seis variables construidas con una función sin estado, ninguna usando \texttt{survived}. Antes de crear cada una se respondieron las tres preguntas del apunte: qué hallazgo representa, cómo cambia la interpretación y qué aporta que no estuviera ya (Paraíso, 2026b). El notebook registra para cada una sus variables de origen, la regla, la pregunta del proyecto que responde y su utilidad esperada (notebook, V):
 
 \begin{itemize}[nosep,leftmargin=*,topsep=1pt]
 \item \textbf{\texttt{family\_size}}, es decir \texttt{sibsp} + \texttt{parch} + 1. Sustituye dos variables por una sin perder información.
-\item \textbf{\texttt{family\_group}} (solo / 2 a 4 / 5 o más). Las tasas por tamaño exacto son inestables en los grupos grandes, de 6 a 22 pasajeros; los tramos tienen masa suficiente.
-\item \textbf{\texttt{age\_group}} (cinco tramos). Responde al hallazgo central del EDA: las medianas de edad coinciden en 28 años pero la edad separa en las colas. Un término lineal no captura ese patrón en U.
-\item \textbf{\texttt{fare\_per\_person}}, es decir \texttt{fare} dividida por \texttt{family\_size}. La mediana de \texttt{fare} crece con el tamaño del grupo, lo que indica que la tarifa corresponde al billete y no al pasajero. Dividirla separa dos cosas hoy confundidas: cuánto costaba el pasaje y cuánta gente venía en él.
+\item \textbf{\texttt{family\_group}} (solo / 2 a 4 / 5 o más). Las tasas por tamaño exacto son inestables en los grupos grandes, de 6 a 22 pasajeros. Los cortes tienen criterio sustantivo (viajar solo, núcleo pequeño, familia numerosa) y se fijaron antes de mirar las tasas.
+\item \textbf{\texttt{age\_group}} (cortes en 12, 18, 40 y 60 años: niñez, mayoría de edad, adultez y adulto mayor). Responde al hallazgo central del EDA: las medianas de edad coinciden en 28 años pero la edad separa en las colas. Un término lineal no captura ese patrón en U.
+\item \textbf{\texttt{fare\_per\_person}}, es decir \texttt{fare} dividida por \texttt{family\_size}. En entrenamiento, la mediana de \texttt{fare} pasa de 8,33 entre quienes viajan solos a 26,00 en grupos de dos y a 69,55 en el de once: la tarifa corresponde al billete y no al pasajero. Dividirla separa cuánto costaba el pasaje de cuánta gente venía en él.
 \item \textbf{\texttt{fare\_pp\_log}}. \texttt{fare\_per\_person} queda aún más asimétrica que \texttt{fare} (7,76 contra 4,79), así que necesita la misma corrección: \texttt{log1p} la deja en 0,66.
-\item \textbf{\texttt{sex\_pclass}}. El EDA mostró que la clase afecta desigual según el sexo: 46,8 puntos de caída entre mujeres contra 23,4 entre hombres. La interacción representa ese comportamiento conjunto.
+\item \textbf{\texttt{sex\_pclass}}. La clase afecta desigual según el sexo: 46,8 puntos de caída entre mujeres contra 23,4 entre hombres. Si ambos efectos solo se sumaran, la supervivencia esperada se alejaría de la observada hasta en 10,7 puntos y llegaría a un imposible 100,9 \% en mujeres de primera: la interacción recoge lo que la suma no explica.
 \end{itemize}
 
 \textbf{Una advertencia explícita.} El diccionario de datos de la fuente (Kaggle, s.\,f.) no precisa si la tarifa es por billete o por pasajero. \texttt{fare\_per\_person} descansa en una inferencia a partir del comportamiento observado, no en un dato confirmado, y por eso queda clasificada como \textit{revisar} y no como decisión cerrada.
@@ -114,17 +117,33 @@ Seis variables construidas con una función sin estado, ninguna usando \texttt{s
 \section{Selección preliminar de características}
 Cuatro criterios, ninguno como único: \textbf{relevancia} (Spearman y V de Cramér sobre el conjunto de entrenamiento, más aporte comprobado en validación cruzada), \textbf{redundancia} (correlación entre predictoras y equivalencias exactas), \textbf{interpretabilidad} y \textbf{viabilidad}, que incluye la ausencia de fuga.
 
-\textbf{Resultado: 9 conservar, 5 revisar, 10 descartar} (notebook, VI.4). Se conservan \texttt{sex} y \texttt{pclass}, las de mayor asociación; \texttt{age} junto a \texttt{age\_missing}; \texttt{fare\_log}; \texttt{family\_size}, \texttt{family\_group} y \texttt{age\_group}; y \texttt{embarked}. Se descartan \texttt{sibsp} y \texttt{parch} por redundancia con \texttt{family\_size} (Spearman 0,85 y 0,80, sobre el umbral habitual para tratar dos variables como intercambiables; Bruce et al., 2020), las cinco columnas con equivalencia exacta, \texttt{deck} por sus faltantes, y \texttt{alive} por fuga.
+\textbf{Resultado: 9 conservar, 5 revisar, 10 descartar} (Tabla 2; notebook, VI.4). \texttt{sibsp} y \texttt{parch} se descartan por redundancia con \texttt{family\_size} (Spearman 0,84 y 0,81, sobre el umbral habitual para tratar dos variables como intercambiables; Bruce et al., 2020), y cinco columnas por equivalencia exacta, verificada fila a fila junto con la de \texttt{alive}. Los pares \texttt{age}/\texttt{age\_group} y \texttt{family\_size}/\texttt{family\_group} se conservan juntos a propósito: la variable continua aporta la tendencia y los tramos, la forma no lineal; no repiten información, como sí lo hacen \texttt{sibsp} y \texttt{parch}.
 
-\textbf{La comprobación de utilidad.} Tres configuraciones con validación cruzada estratificada de cinco particiones, con todo el preprocesamiento dentro del \textit{pipeline} de \texttt{scikit-learn} (Pedregosa et al., 2011) para que se reajuste en cada partición:
+\noindent\begin{minipage}{\linewidth}
+\begin{center}\footnotesize
+\textbf{Tabla 2.} \textit{Selección preliminar: las 24 variables candidatas por estado}\\[2pt]
+\begin{tabularx}{\linewidth}{@{}l >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{4.6cm}@{}}
+\toprule
+\textbf{Estado} & \textbf{Variables} & \textbf{Criterio principal} \\
+\midrule
+Conservar (9) & \texttt{sex}, \texttt{pclass}, \texttt{fare\_log}, \texttt{embarked} · \texttt{age}, \texttt{age\_missing} · \texttt{family\_size}, \texttt{family\_group}, \texttt{age\_group} & Relevancia · viabilidad · interpretabilidad \\
+Revisar (5) & \texttt{deck\_known}, \texttt{fare\_zero} · \texttt{fare\_per\_person}, \texttt{fare\_pp\_log} · \texttt{sex\_pclass} & Reflejan el registro · supuesto no confirmado · redundancia; aporte dentro del ruido \\
+Descartar (10) & \texttt{sibsp}, \texttt{parch}, \texttt{fare} · \texttt{class}, \texttt{embark\_town}, \texttt{who}, \texttt{adult\_male}, \texttt{alone} · \texttt{deck} · \texttt{alive} & Redundancia · equivalencia exacta · faltantes · \textbf{fuga} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+\end{minipage}
+
+\textbf{La comprobación de utilidad.} Tres configuraciones con validación cruzada estratificada de cinco particiones \textbf{solo sobre el conjunto de entrenamiento}, con todo el preprocesamiento dentro del \textit{pipeline} de \texttt{scikit-learn} (Pedregosa et al., 2011) para que se reajuste en cada partición (Tabla 3):
 
 \begin{center}\small
+\textbf{Tabla 3.} \textit{Comparación de configuraciones (validación cruzada, entrenamiento)}\\[2pt]
 \begin{tabular}{@{}l c c@{}}
 \toprule
 \textbf{Configuración} & \textbf{Exactitud} & \textbf{AUC} \\
 \midrule
-A · base, solo variables originales & 0,802 ± 0,020 & 0,852 ± 0,026 \\
-B · enriquecido, con derivadas & 0,809 ± 0,017 & 0,866 ± 0,018 \\
+A · base, solo variables originales & 0,802 ± 0,023 & 0,859 ± 0,015 \\
+B · enriquecido, con derivadas & 0,803 ± 0,026 & 0,866 ± 0,023 \\
 C · control \textbf{con fuga}, incluye \texttt{alive} & \textbf{1,000 ± 0,000} & \textbf{1,000 ± 0,000} \\
 \bottomrule
 \end{tabular}
@@ -132,13 +151,13 @@ C · control \textbf{con fuga}, incluye \texttt{alive} & \textbf{1,000 ± 0,000}
 
 \textbf{El control es el resultado más instructivo del cierre.} Un modelo perfecto no es una buena noticia: es la señal inequívoca de que una variable contiene la respuesta. \texttt{alive} no predice la supervivencia, la reproduce. Si esa columna hubiera pasado inadvertida —y su nombre no delata nada— el proyecto habría reportado un modelo impecable e inútil.
 
-\textbf{Y una lectura que conviene no exagerar.} El modelo enriquecido sube el AUC de 0,852 a 0,866: catorce milésimos, mientras la desviación entre particiones es de 0,026 y 0,018. La mejora es del mismo orden que la variación, de modo que con 891 observaciones no hay base para afirmar más. Lo que justifica conservar las derivadas no es el salto de métrica sino la interpretabilidad.
+\textbf{Y una lectura que conviene no exagerar.} El modelo enriquecido sube el AUC de 0,859 a 0,866: siete milésimas, mientras la desviación entre particiones es de 0,015 y 0,023. La mejora es del mismo orden que la variación, de modo que con 712 observaciones de entrenamiento no hay base para afirmar más. Lo que justifica conservar las derivadas no es el salto de métrica sino la interpretabilidad. Agregadas de a una al conjunto conservado, ninguna de las cinco variables en \textit{revisar} mejora el AUC más allá de su propia variación entre particiones; la que más aporta, \texttt{sex\_pclass}, suma 0,007 ± 0,009 (notebook, VI.3). Por eso quedan en revisión y no se fuerzan.
 
 % RUBRICA: Documentacion reproducible (12 pts). Debe incluir: como quedaron
 % registradas las decisiones | logica de organizacion del notebook |
 % correspondencia entre notebook, PDF y presentacion.
 \section{Documentación reproducible del pipeline}
-\textbf{Bitácora.} Cada decisión se registra en el momento de tomarse, no se reconstruye al final. La función \texttt{registrar(...)} asigna un identificador (\texttt{D01}, \texttt{D02}, …) y guarda el propósito —el hallazgo del EDA que la motiva—, el efecto observado, el riesgo revisado y la decisión dentro del vocabulario \textit{conservar} / \textit{revisar} / \textit{descartar}. La bitácora final reúne \textbf{38 decisiones} y se valida con \texttt{assert}: identificadores únicos, vocabulario respetado y sin campos vacíos (notebook, VII).
+\textbf{Bitácora.} Cada decisión se registra en el momento de tomarse, no se reconstruye al final. La función \texttt{registrar(...)} asigna un identificador (\texttt{D01}, \texttt{D02}, …) y guarda el propósito —el hallazgo del EDA que la motiva—, el efecto observado, el riesgo revisado y la decisión dentro del vocabulario \textit{conservar} / \textit{revisar} / \textit{descartar}. La bitácora final reúne \textbf{38 decisiones} y se valida con \texttt{assert}: identificadores únicos, vocabulario respetado y sin campos vacíos (notebook, VII). También se exporta como \texttt{bitacora\_decisiones.csv}, para consultarla sin ejecutar el notebook.
 
 \textbf{Organización del notebook.} Nueve secciones según el entregable, siguiendo el recorrido del notebook de la fase (Universidad Andrés Bello, 2026). Cada bloque técnico sigue el mismo patrón: celda narrativa que plantea qué se hace y por qué, celdas de código, y celda de lectura que interpreta el resultado. Las funciones sin estado se separan de las que aprenden de los datos, y esa separación es lo que permite reutilizarlas dentro de la validación cruzada sin filtrar información.
 
@@ -148,12 +167,13 @@ C · control \textbf{con fuga}, incluye \texttt{alive} & \textbf{1,000 ± 0,000}
 % sintesis tecnica con referencias al notebook (6 pts).
 \section{Resultados del pipeline y valor analítico del cierre}
 \begin{center}\footnotesize
+\textbf{Tabla 4.} \textit{Estado del dataset al inicio de la fase y después del pipeline}\\[2pt]
 \begin{tabularx}{\linewidth}{@{}l >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X@{}}
 \toprule
 \textbf{Aspecto} & \textbf{Al inicio de la fase} & \textbf{Después del pipeline} \\
 \midrule
 Filas & 891 & 891; ninguna eliminada en todo el proyecto \\
-Faltantes & 867 celdas & 0 en la matriz final, sin imputar en la base original \\
+Faltantes & 869 celdas & 0 en la matriz final, sin imputar en la base original \\
 Asimetría de la tarifa & 4,79 & 0,39 \\
 Columnas redundantes & 6 & 0, tras verificar equivalencias exactas \\
 Fuga de información & \texttt{alive} reproduce \texttt{survived} & Descartada, con evidencia del modelo C \\
@@ -164,15 +184,15 @@ Trazabilidad & sin registro & 38 decisiones con propósito, efecto y riesgo \\
 
 La matriz final queda en \textbf{712 × 18} para entrenamiento, sin faltantes y con todas las variables en escalas comparables (notebook, VIII).
 
-\textbf{Valor analítico.} El resultado del cierre no es un modelo sino una \textbf{representación defendible}: un conjunto de variables donde cada una tiene una razón documentada para estar y donde las que no la tenían fueron retiradas con evidencia. Para una etapa posterior, eso significa partir de un punto donde las decisiones ya están tomadas y auditadas, en lugar de tener que rehacerlas.
+\textbf{Valor analítico.} El resultado no es un modelo sino una \textbf{representación defendible}: cada variable tiene una razón documentada para estar y las que no la tenían se retiraron con evidencia, de modo que una etapa posterior parte de decisiones ya tomadas y auditadas.
 
 % RUBRICA: Decisiones metodologicas, supuestos y limitaciones.
 \section{Decisiones metodológicas, supuestos y limitaciones}
-\textbf{Decisiones.} Separar transformaciones sin estado de las que aprenden; particionar antes de ajustar cualquier parámetro; mantener la decisión de no imputar en la base original; usar el modelo como verificación y no como resultado; e incluir un control contaminado a propósito para exhibir el efecto de la fuga.
+\textbf{Decisiones.} Separar transformaciones sin estado de las que aprenden; particionar antes de ajustar cualquier parámetro; no imputar en la base original; usar el modelo solo como verificación; e incluir un control con fuga a propósito para exhibir su efecto.
 
 \textbf{Supuestos.} Cada fila es un pasajero distinto, ya que no hay identificador. \texttt{survived} es un registro fiable del desenlace. La ausencia de edad no es aleatoria y por eso se marca en vez de rellenarse en silencio. La tarifa corresponde al billete y no al pasajero: inferencia observada, no dato documentado.
 
-\textbf{Limitaciones.} Con 891 observaciones, diferencias de métrica del orden de 0,01 no se distinguen del ruido entre particiones. El dataset no trae nombre, billete ni camarote, de modo que no se pueden construir agrupaciones por billete compartido ni por familia. Las técnicas para texto libre y alta cardinalidad no aplican: ninguna columna es texto libre y la de mayor cardinalidad es \texttt{deck}, con 7 niveles. El conjunto de prueba no se evaluó, a propósito. Y ninguna asociación es causal: el dataset no recoge el proceso de evacuación, por lo que las variables describen quién sobrevivió, no por qué.
+\textbf{Limitaciones.} Con 891 observaciones, diferencias de métrica del orden de 0,01 no se distinguen del ruido. El dataset no trae nombre, billete ni camarote, así que no hay agrupaciones por billete compartido ni por familia. Las técnicas para texto libre y alta cardinalidad no aplican: ninguna columna es texto libre y la de mayor cardinalidad es \texttt{deck}, con 7 niveles. El conjunto de prueba no se evaluó ni participó en ninguna decisión, a propósito. Y ninguna asociación es causal: el dataset no recoge el proceso de evacuación, por lo que las variables describen quién sobrevivió, no por qué.
 
 \section{Bibliografía}
 \begingroup\footnotesize\setlength{\parindent}{-0.8cm}\leftskip0.8cm\setlength{\parskip}{0pt}
@@ -180,15 +200,17 @@ Bruce, P., Bruce, A., \& Gedeck, P. (2020). \textit{Practical statistics for dat
 
 Kaggle. (s.\,f.). \textit{Titanic: machine learning from disaster. Diccionario de datos} [Conjunto de datos]. \url{https://www.kaggle.com/competitions/titanic/data}
 
-Paraíso, S. (2026a). \textit{Resumen libro: Feature eng + validación} [Apunte]. Universidad Andrés Bello.
+Paraíso, S. (2026a). \textit{Features sin autoengaño} [Podcast]. Universidad Andrés Bello.
 
-Paraíso, S. (2026b). \textit{Transformaciones} [Infografía]. Universidad Andrés Bello.
+Paraíso, S. (2026b). \textit{Resumen libro: Feature eng + validación} [Apunte]. Universidad Andrés Bello.
+
+Paraíso, S. (2026c). \textit{Transformaciones} [Infografía]. Universidad Andrés Bello.
 
 Pedregosa, F., Varoquaux, G., Gramfort, A., Michel, V., Thirion, B., Grisel, O., \ldots{} Duchesnay, É. (2011). Scikit-learn: Machine learning in Python. \textit{Journal of Machine Learning Research}, \textit{12}, 2825--2830.
 
 Universidad Andrés Bello. (2026). \textit{Fase 4: ingeniería de variables y selección preliminar} [Notebook]. MCDI503.
 
-Waskom, M. (s.\,f.). \textit{seaborn-data} [Conjunto de datos]. GitHub. \url{https://github.com/mwaskom/seaborn-data}
+Waskom, M. (s.\,f.). \textit{seaborn-data} [Conjunto de datos]. GitHub. \url{https://github.com/mwaskom/seaborn-data}\par
 \endgroup
 
 \end{document}
