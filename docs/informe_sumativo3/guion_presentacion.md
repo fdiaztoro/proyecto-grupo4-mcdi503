@@ -54,7 +54,7 @@ Solo los cuatro que motivan decisiones de la Fase 4. Cada uno se enuncia con su 
 
 **Variables derivadas (≈2 min).** Mencionar las seis, detenerse en una:
 
-> `fare_per_person`. La mediana de `fare` pasa de 8,14 entre quienes viajan solos a 26,00 entre quienes viajan en pareja. Eso indica que la tarifa es del **billete**, no del pasajero: hoy esa variable mezcla cuánto costaba el pasaje con cuánta gente venía. Dividirla las separa, y las medianas por clase quedan escalonadas: 33,76 / 13,00 / 7,75.
+> `fare_per_person`. En el conjunto de entrenamiento, la mediana de `fare` pasa de 8,33 entre quienes viajan solos a 26,00 entre quienes viajan en pareja y a 69,55 en el grupo de once. Eso indica que la tarifa es del **billete**, no del pasajero: hoy esa variable mezcla cuánto costaba el pasaje con cuánta gente venía. Dividirla las separa, y las medianas por clase quedan escalonadas: 35,50 / 13,00 / 7,75.
 
 **Decir también la limitación:** el diccionario de la fuente no confirma el supuesto, así que la variable queda en *revisar*, no cerrada.
 
@@ -68,17 +68,19 @@ Solo los cuatro que motivan decisiones de la Fase 4. Cada uno se enuncia con su 
 
 | Configuración | Exactitud | AUC |
 |---|---|---|
-| A · base | 0,802 ± 0,020 | 0,852 ± 0,026 |
-| B · enriquecido | 0,809 ± 0,017 | 0,866 ± 0,018 |
+| A · base | 0,802 ± 0,023 | 0,859 ± 0,015 |
+| B · enriquecido | 0,803 ± 0,026 | 0,866 ± 0,023 |
 | **C · control con fuga** | **1,000 ± 0,000** | **1,000 ± 0,000** |
 
 **Cómo contarlo.** No presentar C como un logro: presentarlo como una advertencia. Un modelo perfecto no es buena noticia — es la señal de que una variable contiene la respuesta. `alive` no predice la supervivencia, la reproduce. Su nombre no delata nada, y por eso es fácil que pase inadvertida.
 
-**Y la honestidad sobre B:** la mejora del enriquecido es de catorce milésimos de AUC, mientras la desviación entre particiones es de 0,018 a 0,026. **La mejora es del mismo orden que el ruido.** Lo que justifica conservar las derivadas es la interpretabilidad, no la métrica. Decirlo explícitamente.
+**Y la honestidad sobre B:** la mejora del enriquecido es de siete milésimas de AUC, mientras la desviación entre particiones es de 0,015 a 0,023. **La mejora es del mismo orden que el ruido.** Lo que justifica conservar las derivadas es la interpretabilidad, no la métrica. Decirlo explícitamente. Lo mismo pasa al agregar de a una las cinco variables en *revisar*: ninguna supera el ruido (la que más aporta, `sex_pclass`, suma 0,007 ± 0,009).
+
+**Dato de método que conviene mencionar:** toda la comparación usa solo el conjunto de entrenamiento; el de prueba no participó en ninguna decisión.
 
 ## 6 · Valor analítico del cierre (2 min)
 
-**Tabla de antes y después:** 867 celdas faltantes → 0 en la matriz final (sin imputar en la base); asimetría 4,79 → 0,39; 6 columnas redundantes → 0; fuga presente → eliminada con evidencia; sin registro → 38 decisiones trazadas.
+**Tabla de antes y después:** 869 celdas faltantes → 0 en la matriz final (sin imputar en la base); asimetría 4,79 → 0,39; 6 columnas redundantes → 0; fuga presente → eliminada con evidencia; sin registro → 38 decisiones trazadas.
 
 **Frase de cierre del bloque:** "El resultado no es un modelo, es una representación defendible: cada variable tiene una razón documentada para estar, y las que no la tenían se retiraron con evidencia."
 

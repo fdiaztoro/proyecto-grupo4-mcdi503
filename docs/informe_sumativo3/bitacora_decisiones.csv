@@ -1,0 +1,39 @@
+﻿id,sección,variable / bloque,acción,propósito (hallazgo del EDA),efecto observado,riesgo revisado,decisión
+D01,IV,fare,log1p,"Asimetría 4,79: media 32,20 contra mediana 14,45 (EDA, Sumativa 2)","Asimetría baja de 4,79 a 0,39; distribución casi simétrica",Cambia la unidad: ya no es dinero. Se conserva fare original para interpretar,conservar
+D02,IV,"age_missing, deck_known, fare_zero",marcadores 0/1,"Faltantes no aleatorios y 15 tarifas en 0 (EDA, Sumativa 2)","177, 203 y 15 filas marcadas; ninguna fila se pierde",Sin estado: no miran otras filas ni el objetivo,conservar
+D03,IV,conjunto completo,partición estratificada 80/20,Las transformaciones con estado no deben aprender del conjunto de prueba,"712 entrenamiento y 179 prueba; 38,3 % y 38,5 % de supervivencia","Sin estratificar, los conjuntos podrían diferir en la tasa base",conservar
+D04,IV,age,imputación por mediana dentro del pipeline,"19,9 % de faltantes; los modelos no admiten vacíos","Mediana 28,50 aprendida solo con entrenamiento (28,00 si se usara todo)",Fuga si se ajustara con el dataset completo; age_missing conserva el hecho,conservar
+D05,IV,"age, fare_log",estandarización,Escalas muy distintas entre variables numéricas,"Entrenamiento con media 0 y desv. 1; prueba con -0,036/0,058 y 0,995/0,944",Que prueba quedara en 0 y 1 indicaría reajuste indebido; hay assert que lo vigila,conservar
+D06,IV,pclass,"codificación ordinal explícita [1, 2, 3]","La clase tiene orden informativo (EDA: 63,0 %, 47,3 % y 24,2 %)","Una columna con el orden fijado por decisión, no por orden de aparición",One-hot habría borrado la distancia entre clases,conservar
+D07,IV,"sex, embarked",imputación por moda y one-hot,Categóricas sin orden natural; embarked tiene 2 faltantes,5 columnas indicadoras; moda aprendida del entrenamiento: S,Codificar con enteros inventaría una jerarquía inexistente,conservar
+D08,IV,deck,no se codifica,"77,2 % de faltantes, sobre el umbral del 30 % usado en la Sumativa 2",Excluida del preprocesador; su información queda en deck_known,Codificarla habría introducido una categoría mayoritaria de ausencia,descartar
+D09,V,family_size,sibsp + parch + 1,El EDA usó el acompañamiento familiar como una de las cuatro preguntas guía,Entero de 1 a 11; sustituye dos variables por una,"Redundante con sibsp y parch: se resuelve en VI, no se usan las tres",conservar
+D10,V,family_group,tramos solo / 2 a 4 / 5 o más,Las tasas por tamaño exacto son inestables en grupos grandes (6 a 22 casos),Tres tramos con masa suficiente; el intermedio sobre la base y los extremos debajo,Agrupar pierde detalle; los cortes se fijaron antes de ver las tasas,revisar
+D11,V,age_group,tramos 0-12 / 13-18 / 19-40 / 41-60 / 61+,Medianas de edad idénticas (28 años) pero separación en las colas,Recupera el patrón en U que la edad continua no muestra,Pierde resolución dentro de cada tramo,revisar
+D12,V,fare_per_person,fare / family_size,La mediana de fare crece con el tamaño del grupo: la tarifa es del billete,Medianas por clase escalonadas de forma más limpia que con fare,El dataset no confirma si fare es por billete o por pasajero: es una inferencia,revisar
+D13,V,fare_pp_log,log1p(fare_per_person),"fare_per_person queda más asimétrica que fare (7,76 contra 4,79)","Asimetría baja a 0,66",Misma pérdida de unidad que fare_log,revisar
+D14,V,sex_pclass,concatenación de sex y pclass,"La clase afecta desigual según el sexo: 46,8 puntos en mujeres, 23,4 en hombres",Seis categorías que representan el comportamiento conjunto,Redundante con sex y pclass por separado: se decide en VI,revisar
+D15,VI,sex,selección preliminar,Relevancia,Mayor asociación con el objetivo de todas las candidatas,Revisado contra fuga y redundancia,conservar
+D16,VI,pclass,selección preliminar,Relevancia,Segunda en asociación; orden informativo conservado como ordinal,Revisado contra fuga y redundancia,conservar
+D17,VI,age,selección preliminar,Interpretabilidad,Tendencia general; junto con age_group (forma en U) y age_missing (ausencia),Revisado contra fuga y redundancia,conservar
+D18,VI,age_missing,selección preliminar,Viabilidad,"La ausencia de edad no es aleatoria: es información, no vacío",Revisado contra fuga y redundancia,conservar
+D19,VI,fare_log,selección preliminar,Relevancia,Mejor variante de tarifa en el modelo base; asimetría corregida,Revisado contra fuga y redundancia,conservar
+D20,VI,family_size,selección preliminar,Redundancia,Sustituye a sibsp y parch sin perder información; tendencia general,Revisado contra fuga y redundancia,conservar
+D21,VI,family_group,selección preliminar,Interpretabilidad,Agrega la forma no lineal que family_size no recoge; tramos estables,Revisado contra fuga y redundancia,conservar
+D22,VI,age_group,selección preliminar,Interpretabilidad,Agrega el patrón en U que la edad continua no representa,Revisado contra fuga y redundancia,conservar
+D23,VI,embarked,selección preliminar,Relevancia,Asociación modesta pero no redundante con las demás,Revisado contra fuga y redundancia,conservar
+D24,VI,deck_known,selección preliminar,Viabilidad,"Asociación alta (0,354), pero refleja el registro y sobre todo la clase; ΔAUC +0.003 ± 0.004",Revisado contra fuga y redundancia,revisar
+D25,VI,fare_zero,selección preliminar,Relevancia,Solo 15 casos; se mantiene para poder aislarlos; ΔAUC +0.000 ± 0.001,Revisado contra fuga y redundancia,revisar
+D26,VI,fare_per_person,selección preliminar,Viabilidad,Depende del supuesto no confirmado de que fare es por billete; ΔAUC -0.001 ± 0.003,Revisado contra fuga y redundancia,revisar
+D27,VI,fare_pp_log,selección preliminar,Redundancia,Correlacionada con fare_log; elegir una de las dos; ΔAUC -0.000 ± 0.001,Revisado contra fuga y redundancia,revisar
+D28,VI,sex_pclass,selección preliminar,Redundancia,"Alta asociación, pero se construye con sex y pclass ya incluidas; ΔAUC +0.007 ± 0.009",Revisado contra fuga y redundancia,revisar
+D29,VI,sibsp,selección preliminar,Redundancia,"Spearman 0,84 con family_size",Revisado contra fuga y redundancia,descartar
+D30,VI,parch,selección preliminar,Redundancia,"Spearman 0,81 con family_size",Revisado contra fuga y redundancia,descartar
+D31,VI,fare,selección preliminar,Redundancia,"Sustituida por fare_log, que corrige la asimetría",Revisado contra fuga y redundancia,descartar
+D32,VI,deck,selección preliminar,Viabilidad,"77,2 % de faltantes; su información queda en deck_known",Revisado contra fuga y redundancia,descartar
+D33,VI,alive,selección preliminar,FUGA,"Reproduce survived: el control C alcanza AUC 1,000",Revisado contra fuga y redundancia,descartar
+D34,VI,class,selección preliminar,Redundancia,Equivalente exacta de pclass,Revisado contra fuga y redundancia,descartar
+D35,VI,embark_town,selección preliminar,Redundancia,Equivalente exacta de embarked,Revisado contra fuga y redundancia,descartar
+D36,VI,who,selección preliminar,Redundancia,Derivada de sex y age; oculta los faltantes de edad,Revisado contra fuga y redundancia,descartar
+D37,VI,adult_male,selección preliminar,Redundancia,Equivalente exacta de who == 'man',Revisado contra fuga y redundancia,descartar
+D38,VI,alone,selección preliminar,Redundancia,Equivalente exacta de family_size == 1,Revisado contra fuga y redundancia,descartar
