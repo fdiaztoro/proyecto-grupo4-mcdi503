@@ -103,7 +103,7 @@ Seis variables construidas con una función sin estado, ninguna usando \texttt{s
 
 \begin{itemize}[nosep,leftmargin=*,topsep=1pt]
 \item \textbf{\texttt{family\_size}}, es decir \texttt{sibsp} + \texttt{parch} + 1. Sustituye dos variables por una sin perder información.
-\item \textbf{\texttt{family\_group}} (solo / 2 a 4 / 5 o más). Las tasas por tamaño exacto son inestables en los grupos grandes, de 6 a 22 pasajeros. Los cortes tienen criterio sustantivo (viajar solo, núcleo pequeño, familia numerosa) y se fijaron antes de mirar las tasas.
+\item \textbf{\texttt{family\_group}} (solo / 2 a 4 / 5 o más). Las tasas por tamaño exacto son inestables en los grupos grandes, de 6 a 22 pasajeros. Los cortes tienen criterio sustantivo (viajar solo, núcleo pequeño, familia numerosa) y no se ajustaron a las tasas.
 \item \textbf{\texttt{age\_group}} (cortes en 12, 18, 40 y 60 años: niñez, mayoría de edad, adultez y adulto mayor). Responde al hallazgo central del EDA: las medianas de edad coinciden en 28 años pero la edad separa en las colas. Un término lineal no captura ese patrón en U.
 \item \textbf{\texttt{fare\_per\_person}}, es decir \texttt{fare} dividida por \texttt{family\_size}. En entrenamiento, la mediana de \texttt{fare} pasa de 8,33 entre quienes viajan solos a 26,00 en grupos de dos y a 69,55 en el de once: la tarifa corresponde al billete y no al pasajero. Dividirla separa cuánto costaba el pasaje de cuánta gente venía en él.
 \item \textbf{\texttt{fare\_pp\_log}}. \texttt{fare\_per\_person} queda aún más asimétrica que \texttt{fare} (7,76 contra 4,79), así que necesita la misma corrección: \texttt{log1p} la deja en 0,66.
